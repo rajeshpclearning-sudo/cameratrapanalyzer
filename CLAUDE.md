@@ -54,7 +54,7 @@ Browser (page.tsx)
 
 **CSV column contract.** `lib/types.ts` defines `CSV_HEADER` and `CSV_COL` indices. `CsvRow` is a 7-tuple. Everything in the pipeline — LLM output normalization, burst copy, CSV build, Supabase insert, import parsing — maps through these indices. Changing column order requires updating all of these.
 
-**Supabase is optional.** When `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` are set, `persistSightings` inserts only *newly analyzed* rows after each job (not rows from an uploaded existing CSV, and not names already in the table). The import endpoint (`/api/import-sightings`) handles bulk uploads separately. RLS is disabled — this is a personal/server-side-only integration.
+**Supabase is optional.** When `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` are set, `persistSightings` inserts only *newly analyzed* rows after each job (not rows from an uploaded existing CSV, and not names already in the table). The import endpoint (`/api/import-sightings`) handles bulk uploads separately. RLS is enabled (anon denied); only the server Secret/service_role key can access. Production uses a shared team password (`WILDEYE_ACCESS_PASSWORD`) via middleware.
 
 **Import Log.** `/api/import-sightings` accepts `.xlsx`, `.xls`, or `.csv` files (parsed with `xlsx` package, server-side only — `xlsx` is excluded from the browser bundle via `next.config.ts` webpack alias). The endpoint supports a `dryRun=true` query param for preview-only.
 
@@ -81,6 +81,8 @@ Browser (page.tsx)
 | `DEDUPE_BURST` | No | `false` to analyze every file individually |
 | `SUPABASE_URL` | No | Enables Supabase persistence when set with key below |
 | `SUPABASE_SERVICE_ROLE_KEY` | No | Service role or `sb_secret_...` key (never use publishable key) |
+| `WILDEYE_ACCESS_PASSWORD` | Prod yes | Shared Forest First team login (required on Vercel Production) |
+| `WILDEYE_SESSION_SECRET` | Recommended | Signs the session cookie |
 
 ### Deployment (Railway)
 

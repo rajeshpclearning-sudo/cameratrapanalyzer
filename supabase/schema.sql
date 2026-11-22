@@ -1,5 +1,5 @@
 -- Run once in Supabase: SQL Editor → New query → paste → Run
--- Personal use: no login in the app; the server writes with the service role key.
+-- Server writes with Secret / service_role key (bypasses RLS). Enable RLS so anon cannot access.
 
 create table if not exists public.camera_trap_sightings (
   id uuid primary key default gen_random_uuid(),
@@ -27,8 +27,8 @@ create index if not exists camera_trap_sightings_job_id_idx
 create index if not exists camera_trap_sightings_created_at_idx
   on public.camera_trap_sightings (created_at desc);
 
--- Personal project: no Row Level Security (server uses service role key only).
-alter table public.camera_trap_sightings disable row level security;
+-- RLS on: browser/anon cannot access. Server uses Secret / service_role key (bypasses RLS).
+alter table public.camera_trap_sightings enable row level security;
 
 -- Preview-pane accuracy feedback (used on next analysis; later consolidated into rules).
 create table if not exists public.analysis_feedback (
@@ -47,7 +47,7 @@ create index if not exists analysis_feedback_created_at_idx
 create index if not exists analysis_feedback_status_idx
   on public.analysis_feedback (status);
 
-alter table public.analysis_feedback disable row level security;
+alter table public.analysis_feedback enable row level security;
 
 -- Canonical wildlife species dimension (same list as lib/species-dimension.ts).
 create table if not exists public.species_dimension (
@@ -83,4 +83,4 @@ on conflict (common_name) do update
   set sort_order = excluded.sort_order,
       active = true;
 
-alter table public.species_dimension disable row level security;
+alter table public.species_dimension enable row level security;

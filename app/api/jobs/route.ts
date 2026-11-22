@@ -4,11 +4,14 @@ import { createJob, deleteOldJobs, getJob } from "@/lib/jobs-store";
 import type { FileJobState, JobPollResponse } from "@/lib/types";
 import { defaultCsvFilename, filenameFromUpload } from "@/lib/csv";
 import { isAcceptedImage } from "@/lib/image-accept";
+import { checkJobRateLimit, JOB_RATE_LIMIT } from "@/lib/job-rate-limit";
 
 export const runtime = "nodejs";
 export const maxDuration = 300;
 
 const MAX_FILES = 50;
+/** Per-image upload cap (bytes). */
+const MAX_FILE_BYTES = 15 * 1024 * 1024;
 
 function initialFileStates(names: string[]): FileJobState[] {
   return names.map((name) => ({ name, status: "pending" }));
@@ -53,6 +56,19 @@ export async function POST(request: Request) {
 
 async function handlePost(request: Request) {
   deleteOldJobs();
+
+  const rate = checkJobRateLimit(request);
+  if (!rate.ok) {
+    return NextResponse.json(
+      {
+        error: `Too many analysis jobs from this network (max ${JOB_RATE_LIMIT.maxJobs} per hour). Try again in about ${Math.ceil(rate.retryAfterSec / 60)} minute(s).`,
+      },
+      {
+        status: 429,
+        headers: { "Retry-After": String(rate.retryAfterSec) },
+      },
+    );
+  }
 
   if (!process.env.OPENAI_API_KEY?.trim()) {
     return NextResponse.json(
@@ -139,6 +155,15 @@ async function handlePost(request: Request) {
       return NextResponse.json(
         {
           error: `Photo "${emptyName}" arrived empty. On iPhone, open the file in Drive once, then pick it again.`,
+        },
+        { status: 400 },
+      );
+    }
+    if (buffer.length > MAX_FILE_BYTES) {
+      const bigName = entry instanceof File ? entry.name : "unknown.jpg";
+      return NextResponse.json(
+        {
+          error: `Photo "${bigName}" is larger than ${Math.round(MAX_FILE_BYTES / (1024 * 1024))} MB. Shrink it or split the batch.`,
         },
         { status: 400 },
       );

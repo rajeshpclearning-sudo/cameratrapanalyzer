@@ -206,6 +206,8 @@ Vercel runs **serverless** functions. This app finishes analysis **inside** `POS
    | `LLM_MODEL` | `openai/gpt-4o-mini` (OpenRouter) |
    | `OPENROUTER_SITE_URL` | `https://YOUR-APP.vercel.app` |
    | `SUPABASE_URL` / `SUPABASE_SERVICE_ROLE_KEY` | Optional cloud save |
+| `WILDEYE_ACCESS_PASSWORD` | **Required on Vercel Production** — shared team login |
+| `WILDEYE_SESSION_SECRET` | Recommended — signs the login cookie |
 
 3. **Redeploy** after adding or editing variables (Deployments → … → Redeploy).
 4. Limits: Hobby ~**60s** / Pro up to **300s** per request (`maxDuration`). Vercel also caps each **request body at ~4.5 MB**. Large folder uploads are **split into small batches** (1 photo per request on `*.vercel.app`), images are **shrunk in the browser** after reading EXIF, and a failed batch **does not stop** the rest of the folder. Watch for **Batch N/M…**. **Stop** cancels further batches immediately (the photo already in flight on the server may finish). Tap **Analyze** again to continue with remaining photos.
@@ -245,6 +247,8 @@ Drive access is through the **phone’s picker**, not Google sign-in inside the 
    | `OPENROUTER_SITE_URL` | `https://cameratrapanalyzer-production.up.railway.app` (your public domain) |
    | `SUPABASE_URL` | `https://YOUR_PROJECT_REF.supabase.co` (not the dashboard link) |
    | `SUPABASE_SERVICE_ROLE_KEY` | Secret key from Supabase → Settings → API Keys |
+| `WILDEYE_ACCESS_PASSWORD` | Shared Forest First team password (required in Production) |
+| `WILDEYE_SESSION_SECRET` | Long random string to sign session cookies |
 
    `.env.local` on your laptop does **not** affect Railway — copy these into Railway **Variables** or use the sync script below.
 
@@ -346,7 +350,7 @@ npm run dev:clean
 
 ### Optional: Supabase backup (personal, no login)
 
-No sign-in in the app. Your Next.js server writes to Supabase using a secret key in `.env.local`.
+**Team sign-in:** Production requires a shared Forest First password (`WILDEYE_ACCESS_PASSWORD`). Your Next.js server writes to Supabase using a secret key in `.env.local` / Vercel (never in the browser).
 
 **Option A — from Cursor (Supabase MCP):**
 
@@ -378,6 +382,7 @@ Columns match the log sheet: photo name, date, time, species, individuals, behav
 **Existing Supabase projects:** run these once in SQL Editor if missing:
 1. [`supabase/migrations/002_align_log_columns.sql`](supabase/migrations/002_align_log_columns.sql) (`individual_count` → text, add `status`)
 2. [`supabase/migrations/20261118_review_flag_columns.sql`](supabase/migrations/20261118_review_flag_columns.sql) (Has Human, injury/foreign, expert review, scene foreign objects)
+3. [`supabase/migrations/20261122_enable_rls.sql`](supabase/migrations/20261122_enable_rls.sql) (enable RLS — server Secret key still works; browser/anon cannot read/write)
 
 #### Where to find URL and secret key (camera-trap project)
 
@@ -403,7 +408,7 @@ Put either secret key in `.env.local` as `SUPABASE_SERVICE_ROLE_KEY=...` (the va
 
 Do **not** use the **publishable** key (`sb_publishable_...`) — that one is for browsers only.
 
-**Security:** Never commit these keys to git. Personal use only — RLS is disabled on this table.
+**Security:** Never commit these keys to git. Never put the Secret key in `NEXT_PUBLIC_*`. RLS is **enabled** so anon/publishable keys cannot read or write; only the server Secret / service_role key (used by WildEye) can.
 
 ### CSV / Excel columns
 
@@ -441,6 +446,35 @@ Do **not** use the **publishable** key (`sb_publishable_...`) — that one is fo
 
 - `LLM_CONCURRENCY` — parallel LLM calls (default `2`)
 - `SUPABASE_URL` / `SUPABASE_SERVICE_ROLE_KEY` — optional; persist new analysis rows to Supabase (see above)
+- `WILDEYE_ACCESS_PASSWORD` / `WILDEYE_SESSION_SECRET` — team login gate (see [Production security](#production-security))
+
+---
+
+## Production security
+
+For real Forest First analysis (small trusted team):
+
+### Built into the app
+
+- **Shared team password** — `/login` + signed httpOnly cookie; all pages and `/api/*` (except `/api/health` minimal + auth routes) require sign-in when the password is set. On **Vercel Production**, the password is **required** (site stays locked if unset).
+- **Sign out** in the sidebar clears the cookie.
+- **Upload limits** — max 50 images/batch, 15 MB/image; import files max 10 MB and `.csv`/`.xlsx`/`.xls` only.
+- **Job rate limit** — about 20 analysis jobs per hour per network address (soft, in-memory).
+- **Health** — public `/api/health` returns only `{ ok, service, supabaseConfigured }`; full LLM/Supabase diagnostics need a valid session.
+- **Supabase RLS** — tables deny anon access; server Secret key still inserts (see migration `20261122_enable_rls.sql`).
+
+### What the team must do
+
+1. Put secrets only in **Vercel → Environment Variables → Production** (and `.env.local` for laptop). Never commit them.
+2. Set a long **`WILDEYE_ACCESS_PASSWORD`** and ideally **`WILDEYE_SESSION_SECRET`**, then **Redeploy**.
+3. Run the Supabase SQL migrations (review flags + **enable RLS**) in the SQL Editor.
+4. Rotate any API keys that may have been shared in chat or screenshots.
+5. Limit who has access to the Vercel project and the site URL + password.
+6. Set a **spend limit / alert** on OpenRouter or OpenAI.
+7. Keep Azure OneDrive redirect URIs limited to your real domain (+ localhost for dev).
+8. Treat trap photos as sensitive (people/locations); keep Excel downloads inside the team.
+9. Periodically export `camera_trap_sightings` from Supabase as backup.
+10. After deploy: open the site logged out → login screen; wrong password fails; correct password can analyze; `POST /api/jobs` without cookie returns **401**.
 
 ### Cursor agent skills
 

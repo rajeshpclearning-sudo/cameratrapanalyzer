@@ -1160,6 +1160,21 @@ export default function Home() {
               </a>
             </div>
           )}
+          <button
+            type="button"
+            className="flex w-full items-center space-x-sm rounded-xl px-sm py-2 text-on-surface-variant transition-colors hover:bg-surface-container-highest hover:text-primary"
+            onClick={async () => {
+              try {
+                await fetch("/api/auth/logout", { method: "POST" });
+              } catch {
+                /* still leave */
+              }
+              window.location.href = "/login";
+            }}
+          >
+            <Icon name="logout" />
+            <span className="text-label-md">Sign out</span>
+          </button>
         </div>
       </aside>
 

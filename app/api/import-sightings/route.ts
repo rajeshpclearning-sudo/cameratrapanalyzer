@@ -7,6 +7,7 @@ import type { CsvRow } from "@/lib/types";
 export const runtime = "nodejs";
 
 const SAMPLE_ROWS = 5;
+const MAX_IMPORT_BYTES = 10 * 1024 * 1024;
 
 export async function POST(request: Request) {
   try {
@@ -24,7 +25,26 @@ export async function POST(request: Request) {
 
     const dryRun = formData.get("dryRun") === "true";
     const buffer = Buffer.from(await fileEntry.arrayBuffer());
+    if (buffer.length > MAX_IMPORT_BYTES) {
+      return NextResponse.json(
+        {
+          error: `Import file is larger than ${Math.round(MAX_IMPORT_BYTES / (1024 * 1024))} MB.`,
+        },
+        { status: 400 },
+      );
+    }
     const filename = fileEntry.name || "upload.csv";
+    const lower = filename.toLowerCase();
+    if (
+      !lower.endsWith(".csv") &&
+      !lower.endsWith(".xlsx") &&
+      !lower.endsWith(".xls")
+    ) {
+      return NextResponse.json(
+        { error: "Import only accepts .csv, .xlsx, or .xls files." },
+        { status: 400 },
+      );
+    }
 
     let rows: CsvRow[];
     try {
