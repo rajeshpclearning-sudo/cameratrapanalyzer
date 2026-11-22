@@ -3,9 +3,8 @@ import {
   SESSION_COOKIE,
   SESSION_MAX_AGE_SEC,
   createSessionToken,
-  getAccessPassword,
+  credentialsMatch,
   isAccessGateConfigured,
-  passwordsMatch,
   sessionCookieOptions,
 } from "@/lib/access-auth";
 
@@ -17,28 +16,36 @@ export async function POST(request: Request) {
     return NextResponse.json(
       {
         error: onVercelProd
-          ? "Access password is not configured on the server. Set WILDEYE_ACCESS_PASSWORD in Vercel."
-          : "No team password configured. Set WILDEYE_ACCESS_PASSWORD in .env.local to enable the login gate.",
+          ? "Login is not configured on the server. Set WILDEYE_ACCESS_USERNAME and WILDEYE_ACCESS_PASSWORD in Vercel."
+          : "No team login configured. Set WILDEYE_ACCESS_USERNAME and WILDEYE_ACCESS_PASSWORD in .env.local.",
       },
       { status: 503 },
     );
   }
 
-  let body: { password?: string };
+  let body: { username?: string; password?: string };
   try {
-    body = (await request.json()) as { password?: string };
+    body = (await request.json()) as { username?: string; password?: string };
   } catch {
     return NextResponse.json({ error: "Invalid request" }, { status: 400 });
   }
 
+  const username = typeof body.username === "string" ? body.username : "";
   const password = typeof body.password === "string" ? body.password : "";
-  const expected = getAccessPassword();
-  if (!(await passwordsMatch(password, expected))) {
-    return NextResponse.json({ error: "Wrong password" }, { status: 401 });
+
+  if (!(await credentialsMatch(username, password))) {
+    return NextResponse.json(
+      { error: "Wrong login or password" },
+      { status: 401 },
+    );
   }
 
   const token = await createSessionToken(SESSION_MAX_AGE_SEC);
   const res = NextResponse.json({ ok: true });
-  res.cookies.set(SESSION_COOKIE, token, sessionCookieOptions(SESSION_MAX_AGE_SEC));
+  res.cookies.set(
+    SESSION_COOKIE,
+    token,
+    sessionCookieOptions(SESSION_MAX_AGE_SEC),
+  );
   return res;
 }

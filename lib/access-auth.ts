@@ -1,6 +1,6 @@
 /**
- * Shared team password gate for WildEye (Edge + Node compatible).
- * Cookie is an HMAC-signed expiry; password never stored in the cookie.
+ * Shared team login + password gate for WildEye (Edge + Node compatible).
+ * Cookie is an HMAC-signed expiry; credentials are never stored in the cookie.
  */
 
 export const SESSION_COOKIE = "wildeye_session";
@@ -10,6 +10,11 @@ function envTrim(name: string): string {
   const raw = process.env[name];
   if (!raw) return "";
   return raw.trim().replace(/^["']|["']$/g, "");
+}
+
+/** Team login / username (shared for Forest First). */
+export function getAccessUsername(): string {
+  return envTrim("WILDEYE_ACCESS_USERNAME");
 }
 
 export function getAccessPassword(): string {
@@ -23,14 +28,16 @@ export function getSessionSecret(): string {
   return getAccessPassword();
 }
 
-/** Production on Vercel must set a team password (fail closed). */
+/** Production on Vercel must set login + password (fail closed). */
 export function isAccessGateRequired(): boolean {
-  if (getAccessPassword()) return true;
+  if (getAccessUsername() && getAccessPassword()) return true;
   return process.env.VERCEL_ENV === "production";
 }
 
 export function isAccessGateConfigured(): boolean {
-  return Boolean(getAccessPassword() && getSessionSecret());
+  return Boolean(
+    getAccessUsername() && getAccessPassword() && getSessionSecret(),
+  );
 }
 
 function toBase64Url(bytes: ArrayBuffer | Uint8Array): string {
@@ -80,7 +87,7 @@ function timingSafeEqualBytes(a: Uint8Array, b: Uint8Array): boolean {
   return diff === 0;
 }
 
-export async function passwordsMatch(
+async function secretsMatch(
   provided: string,
   expected: string,
 ): Promise<boolean> {
@@ -93,6 +100,31 @@ export async function passwordsMatch(
     await crypto.subtle.digest("SHA-256", enc.encode(expected)),
   );
   return timingSafeEqualBytes(a, b);
+}
+
+/** Username compare is case-insensitive; password is exact. */
+export async function credentialsMatch(
+  username: string,
+  password: string,
+): Promise<boolean> {
+  const expectedUser = getAccessUsername();
+  const expectedPass = getAccessPassword();
+  if (!expectedUser || !expectedPass) return false;
+  const userOk = await secretsMatch(
+    username.trim().toLowerCase(),
+    expectedUser.trim().toLowerCase(),
+  );
+  const passOk = await secretsMatch(password, expectedPass);
+  // Always check both (avoid leaking which field failed via timing as much as practical).
+  return userOk && passOk;
+}
+
+/** @deprecated use credentialsMatch */
+export async function passwordsMatch(
+  provided: string,
+  expected: string,
+): Promise<boolean> {
+  return secretsMatch(provided, expected);
 }
 
 /** Create signed session cookie value. */

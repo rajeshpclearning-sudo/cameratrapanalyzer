@@ -81,7 +81,8 @@ Browser (page.tsx)
 | `DEDUPE_BURST` | No | `false` to analyze every file individually |
 | `SUPABASE_URL` | No | Enables Supabase persistence when set with key below |
 | `SUPABASE_SERVICE_ROLE_KEY` | No | Service role or `sb_secret_...` key (never use publishable key) |
-| `WILDEYE_ACCESS_PASSWORD` | Prod yes | Shared Forest First team login (required on Vercel Production) |
+| `WILDEYE_ACCESS_USERNAME` | Prod yes | Shared Forest First team login ID (required on Vercel Production) |
+| `WILDEYE_ACCESS_PASSWORD` | Prod yes | Shared Forest First team password (required on Vercel Production) |
 | `WILDEYE_SESSION_SECRET` | Recommended | Signs the session cookie |
 
 ### Deployment (Railway)

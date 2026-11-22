@@ -39,7 +39,7 @@ export async function middleware(request: NextRequest) {
       return NextResponse.json(
         {
           error:
-            "Server misconfigured: set WILDEYE_ACCESS_PASSWORD (and ideally WILDEYE_SESSION_SECRET) on Vercel Production.",
+            "Server misconfigured: set WILDEYE_ACCESS_USERNAME, WILDEYE_ACCESS_PASSWORD (and ideally WILDEYE_SESSION_SECRET) on Vercel Production.",
         },
         { status: 503 },
       );

@@ -206,7 +206,8 @@ Vercel runs **serverless** functions. This app finishes analysis **inside** `POS
    | `LLM_MODEL` | `openai/gpt-4o-mini` (OpenRouter) |
    | `OPENROUTER_SITE_URL` | `https://YOUR-APP.vercel.app` |
    | `SUPABASE_URL` / `SUPABASE_SERVICE_ROLE_KEY` | Optional cloud save |
-| `WILDEYE_ACCESS_PASSWORD` | **Required on Vercel Production** — shared team login |
+| `WILDEYE_ACCESS_USERNAME` | **Required on Vercel Production** — shared team login ID |
+| `WILDEYE_ACCESS_PASSWORD` | **Required on Vercel Production** — shared team password |
 | `WILDEYE_SESSION_SECRET` | Recommended — signs the login cookie |
 
 3. **Redeploy** after adding or editing variables (Deployments → … → Redeploy).
@@ -247,6 +248,7 @@ Drive access is through the **phone’s picker**, not Google sign-in inside the 
    | `OPENROUTER_SITE_URL` | `https://cameratrapanalyzer-production.up.railway.app` (your public domain) |
    | `SUPABASE_URL` | `https://YOUR_PROJECT_REF.supabase.co` (not the dashboard link) |
    | `SUPABASE_SERVICE_ROLE_KEY` | Secret key from Supabase → Settings → API Keys |
+| `WILDEYE_ACCESS_USERNAME` | Shared Forest First team login ID (required in Production) |
 | `WILDEYE_ACCESS_PASSWORD` | Shared Forest First team password (required in Production) |
 | `WILDEYE_SESSION_SECRET` | Long random string to sign session cookies |
 
@@ -350,7 +352,7 @@ npm run dev:clean
 
 ### Optional: Supabase backup (personal, no login)
 
-**Team sign-in:** Production requires a shared Forest First password (`WILDEYE_ACCESS_PASSWORD`). Your Next.js server writes to Supabase using a secret key in `.env.local` / Vercel (never in the browser).
+**Team sign-in:** Production requires a shared Forest First **login + password** (`WILDEYE_ACCESS_USERNAME` + `WILDEYE_ACCESS_PASSWORD`). Your Next.js server writes to Supabase using a secret key in `.env.local` / Vercel (never in the browser).
 
 **Option A — from Cursor (Supabase MCP):**
 
@@ -446,7 +448,7 @@ Do **not** use the **publishable** key (`sb_publishable_...`) — that one is fo
 
 - `LLM_CONCURRENCY` — parallel LLM calls (default `2`)
 - `SUPABASE_URL` / `SUPABASE_SERVICE_ROLE_KEY` — optional; persist new analysis rows to Supabase (see above)
-- `WILDEYE_ACCESS_PASSWORD` / `WILDEYE_SESSION_SECRET` — team login gate (see [Production security](#production-security))
+- `WILDEYE_ACCESS_USERNAME` / `WILDEYE_ACCESS_PASSWORD` / `WILDEYE_SESSION_SECRET` — team login gate (see [Production security](#production-security))
 
 ---
 
@@ -456,7 +458,7 @@ For real Forest First analysis (small trusted team):
 
 ### Built into the app
 
-- **Shared team password** — `/login` + signed httpOnly cookie; all pages and `/api/*` (except `/api/health` minimal + auth routes) require sign-in when the password is set. On **Vercel Production**, the password is **required** (site stays locked if unset).
+- **Shared team login + password** — `/login` validates **both** `WILDEYE_ACCESS_USERNAME` and `WILDEYE_ACCESS_PASSWORD`, then sets a signed httpOnly cookie. All pages and `/api/*` (except `/api/health` minimal + auth routes) require sign-in when credentials are set. On **Vercel Production**, both are **required** (site stays locked if unset).
 - **Sign out** in the sidebar clears the cookie.
 - **Upload limits** — max 50 images/batch, 15 MB/image; import files max 10 MB and `.csv`/`.xlsx`/`.xls` only.
 - **Job rate limit** — about 20 analysis jobs per hour per network address (soft, in-memory).
@@ -466,7 +468,7 @@ For real Forest First analysis (small trusted team):
 ### What the team must do
 
 1. Put secrets only in **Vercel → Environment Variables → Production** (and `.env.local` for laptop). Never commit them.
-2. Set a long **`WILDEYE_ACCESS_PASSWORD`** and ideally **`WILDEYE_SESSION_SECRET`**, then **Redeploy**.
+2. Set **`WILDEYE_ACCESS_USERNAME`**, a long **`WILDEYE_ACCESS_PASSWORD`**, and ideally **`WILDEYE_SESSION_SECRET`**, then **Redeploy**.
 3. Run the Supabase SQL migrations (review flags + **enable RLS**) in the SQL Editor.
 4. Rotate any API keys that may have been shared in chat or screenshots.
 5. Limit who has access to the Vercel project and the site URL + password.
