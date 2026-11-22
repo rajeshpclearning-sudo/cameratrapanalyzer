@@ -297,8 +297,8 @@ export async function analyzeImage(jpegBuffer: Buffer): Promise<LlmAnalysis> {
               "Never label Jackal or Large Indian Civet. A second deer behind Spotted Deer or Sambar is still that deer — never Jackal. " +
               "Distinguish Grey Mongoose vs Stripe-necked Mongoose (both occur; do not default all to Stripe-necked). " +
               "Indian Crested Porcupine needs clear quills on an animal — never call twigs or tree trunks porcupine. " +
-              "Common Palm Civet: long thick mostly dark tail ≈ body length, back stripes + flank spots — not mongoose. " +
-              "Small Indian Civet: rows of flank spots + bold black/pale ringed tail — not Common Palm Civet. " +
+              "Common Palm Civet: shaggy grey coat, white face mask / under-eye patches, unringed black-tipped tail, ~3 rows of body marks — not mongoose. " +
+              "Small Indian Civet: brownish-grey coat, dorsal bands + flank spot rows, bold black/whitish ringed tail (7–9 rings) — not Common Palm Civet. " +
               "Grey Mongoose: grizzled grey coat with NO neck stripe — do not default mongooses to Stripe-necked. " +
               "Stripe-necked Mongoose: clear dark neck stripe + often rusty hindquarters — not Grey Mongoose. " +
               "Indian Chevrotain: tiny hoofed animal with white flank spots/stripes — not cat, civet, or muntjac. " +

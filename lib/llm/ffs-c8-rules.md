@@ -47,29 +47,52 @@ Verified examples: `test-fixtures/golden/stripe-necked-mongoose/` (e.g. I__00105
 
 Use **"Small Indian Civet"** or **"Common Palm Civet"** only — not "Common Indian Civet", "Indian Common Genet", "Brown Palm Civet", or **"Large Indian Civet"** (Large Indian Civet does not occur in Kerala — never use it).
 
+### Quick tell — which civet?
+
+| Trait | **Small Indian Civet** | **Common Palm Civet** |
+|--------|------------------------|------------------------|
+| Tail | **Bold black + whitish rings** (about **7–9** of each) | **Unringed**; distal half / tip **black**; thick, roughly body-length |
+| Face | Grey/brownish-grey head; dusky mark behind ear / in front of eye | **White mask** on forehead; **small white patch under each eye**; white spot by nostrils; narrow dark line between eyes |
+| Body marks | Several **longitudinal black/brown bands** on back + **rows of spots** on sides | Coarse **greyish** shaggy coat; usually **three rows of black markings** on the body |
+| Legs / extremities | Brown or black feet | Muzzle, ears, **lower legs**, and distal tail **black** |
+
 ### Common Palm Civet (verified reference set)
 
-Verified ground-truth examples live in `test-fixtures/golden/common-palm-civet/` (e.g. I__00040, I__00053, I__00100, I__00114–117, I__00203, I__00252, I__00307, I__00931). Use these traits:
+Verified ground-truth examples live in `test-fixtures/golden/common-palm-civet/` (e.g. I__00040, I__00053, I__00100, I__00114–117, I__00203, I__00252, I__00307, I__00931, I__01360).
 
-- **Long, thick, mostly dark tail** roughly as long as the body (held out behind while walking) — not a short mongoose tail.
-- **Elongated low body** with short legs; often walking on leaf litter / rocks at night (may look “arboreal species on the ground”).
-- Coat **grey-buff to brown** with **dark longitudinal stripes along the back** that often break into **rows of spots on the flanks**.
-- Face often darker with **pale patches / mask** near the eyes; strong eyeshine at night is common.
-- Do **not** call these **Grey Mongoose** / **Stripe-necked Mongoose** (mongooses are shorter-bodied with much shorter tails and no long striped/spotted civet pattern).
-- Do **not** call them **Jackal** or **Wild Dog**.
-- Do **not** call them **Large Indian Civet**. Prefer **Common Palm Civet** when the long **mostly dark** (not boldly black-and-white ringed) tail + back stripes/flank spots + often pale facial mask match.
-- Extra verified palm example: `I__01360` in the same golden folder (pale under-eye / muzzle patches; thick darkish tail).
+**Common Palm Civet** field traits:
+
+- Long, stocky body with **coarse, shaggy, usually greyish** hair.
+- Face: **white mask across the forehead**, a **small white patch under each eye**, a white spot on each side of the nostrils, and a **narrow dark line between the eyes**.
+- **Muzzle, ears, lower legs, and the distal half of the tail are black**.
+- Body usually shows **three rows of black markings**.
+- Tail is long (~body length), **thick, and unringed** (not boldly banded black/white) — decisive vs Small Indian Civet.
+- Night eyeshine common; often on leaf litter / rocks at night.
+
+Hard rules:
+
+- Use **"Common Palm Civet"** when the **unringed dark-tipped tail** and/or **white facial mask / under-eye patches** match.
+- Do **not** call these **Small Indian Civet** if the tail lacks clear alternating black/whitish rings.
+- Do **not** call them mongoose, Jackal, Wild Dog, or **Large Indian Civet**.
 
 ### Small Indian Civet (verified reference set)
 
 Verified examples: `test-fixtures/golden/small-indian-civet/` (e.g. I__00049, I__00051, I__00071, I__00091, I__00111, I__00152, I__00179, I__00180, I__00814, I__00814_a).
 
-**Small Indian Civet**: smaller terrestrial civet with a **pale grey-tan coat**, **clear rows of dark spots** along the flanks, and a long tail with **bold alternating black and pale rings** (often ~6–9 rings visible). Pointed muzzle; often walks low on leaf litter or rocks at night.
+**Small Indian Civet** field traits:
 
-- Use species_common **"Small Indian Civet"** when the **ringed tail** + flank spot rows are clear.
-- Do **not** call these **Common Palm Civet** — palm civet tails are thick and mostly dark (not high-contrast black/white rings), and palm faces often show a stronger pale mask.
-- Do **not** call them **Leopard Cat** (cats have short faces and spotted tails without civet-style black/white rings).
-- Do **not** call them mongoose or Jackal.
+- Rather **coarse** fur, **brownish grey to pale yellowish brown**.
+- Usually several **longitudinal black or brown bands on the back** (often **5–6**) and **longitudinal rows of spots on the sides** (often **4–5** rows). Some individuals have weaker/indistinct lines and spots.
+- Often **two dark stripes from behind the ear to the shoulders**, and sometimes a third across the throat.
+- Head grey or brownish grey; ears short and rounded; **dusky mark behind each ear** and often one in front of each eye; feet brown or black.
+- Tail: **alternating black and whitish rings** — about **seven to nine of each colour** (decisive vs Common Palm Civet).
+- Head–body roughly cat-sized; tapering ringed tail nearly as long as the body; walks low on leaf litter / rocks at night.
+
+Hard rules:
+
+- Use **"Small Indian Civet"** when the **ringed black/whitish tail** and/or clear dorsal bands + flank spot rows match.
+- Do **not** call these **Common Palm Civet** — palm civet has an **unringed** dark-tipped tail and a stronger **white facial mask**.
+- Do **not** call them **Leopard Cat**, mongoose, or Jackal.
 
 ## 3. INDIAN CHEVROTAIN — Do not confuse with cats, civets, or muntjac
 

@@ -54,7 +54,7 @@ Full text lives in `lib/llm/ffs-c8-rules.md`. Canonical name list: [`lib/species
 
 0. **Canonical names** — wildlife labels from the dimension list only (e.g. Asian Elephant, Indian Wild Pig, Spotted Deer, Common Leopard). Never Jackal; never Large Indian Civet.
 1. **Mongoose** — both occur; Grey = grizzled coat, no neck stripe (`test-fixtures/golden/grey-mongoose/`); Stripe-necked = clear neck stripe + often rusty hindquarters (`test-fixtures/golden/stripe-necked-mongoose/`).
-2. **Civet** — "Small Indian Civet" / "Common Palm Civet" only (no Large Indian Civet). Palm: long mostly dark tail + face mask (`test-fixtures/golden/common-palm-civet/`). Small Indian: bold black/pale ringed tail + flank spot rows (`test-fixtures/golden/small-indian-civet/`).
+2. **Civet** — "Small Indian Civet" / "Common Palm Civet" only (no Large Indian Civet). Palm: white face mask + **unringed** black-tipped tail (`test-fixtures/golden/common-palm-civet/`). Small Indian: dorsal bands/flank spots + **bold black/whitish ringed** tail (`test-fixtures/golden/small-indian-civet/`).
 3. **Indian Chevrotain** — tiny, white flank spots/stripes, spindly hooves (`test-fixtures/golden/indian-chevrotain/`); not muntjac/cat/civet.
 3b. **Indian Hare** — long upright ears, lagomorph (`test-fixtures/golden/indian-hare/`); not chevrotain; check camouflaged leaf litter carefully.
 3c. **Indian Crested Porcupine** — quills on an animal only; never twigs/tree trunks.
@@ -75,6 +75,7 @@ Append newest entries at the top.
 
 | Date | Issue | Rule change |
 |------|--------|-------------|
+| 2026-11-22 | Small Indian Civet vs Common Palm Civet field traits | Rule 2: ringed tail vs white mask + unringed black-tipped tail |
 | 2026-11-18 | Field-team review flags in main Excel + Supabase | Rule 14; Has Human / injury / expert / foreign-object columns |
 | 2026-11-18 | Cross-check gaps: porcupine twigs; second deer→Jackal; camouflaged hare | Rule 3c; Rule 0/12; Rule 3b careful scan |
 | 2026-11-18 | Stripe-necked Mongoose verified photo set | Rule 1 + golden fixtures; neck stripe + rusty hindquarters; not Grey |

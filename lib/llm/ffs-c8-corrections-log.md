@@ -5,6 +5,7 @@ When accuracy feedback is consolidated into `ffs-c8-rules.md` and committed to G
 
 | Date | Issue | Rule change |
 |------|--------|-------------|
+| 2026-11-22 | Stronger Small Indian Civet vs Common Palm Civet field guide | Rule 2 rewritten: ringed tail + dorsal bands/spot rows vs white face mask + unringed black-tipped tail; comparison table |
 | 2026-11-18 | Field-team flags: humans, injury/foreign, expert review, scene objects | Rule 14 + main Excel columns + Supabase flags (no separate ZIP Excels) |
 | 2026-11-18 | Cross-check: porcupine twigs; second deer as Jackal; hare camouflage | Rule 3c porcupine ≠ twigs/stumps; Rule 0/12 second deer never Jackal; Rule 3b look carefully for camouflaged hare |
 | 2026-11-18 | Verified Stripe-necked Mongoose photo set (9 images) | Rule 1 expanded with golden refs in `test-fixtures/golden/stripe-necked-mongoose/`; neck stripe + rusty hindquarters; not Grey Mongoose |
