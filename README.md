@@ -32,7 +32,7 @@ Use this section to design screens in [Stitch](https://stitch.withgoogle.com). I
 1. **Ingest** — Many trap images at once (folder or multi-select).
 2. **Analyze** — Vision AI per image (server-side); date/time from photo metadata, not from AI.
 3. **Export** — Tabular log with fixed columns; **append** to existing log when one already exists.
-4. **OneDrive photo pick (optional)** — **From OneDrive** with Microsoft sign-in (saved in the browser and reused for later folder picks). Requires Azure app client ID in env.
+4. **OneDrive photo pick** — built in code but **hidden on the main screen for now**; use local folder/files upload.
 5. *(Planned)* **App-wide Google / Microsoft gate** — Require sign-in before use in production.
 6. *(Planned)* **Sheets in Drive** — Append analysis rows to a Google Sheet in a Drive folder.
 
@@ -46,7 +46,7 @@ Use this section to design screens in [Stitch](https://stitch.withgoogle.com). I
 | **Log Library** | Built | Browser localStorage history of past analysis runs (up to 30) |
 | **Sign in** | Partial | Optional Microsoft sign-in for **From OneDrive** (browser-cached). Full app gate still planned. |
 | **Dashboard / Select from Drive** | Planned | Google Drive browse still planned |
-| **From OneDrive** | Built (env-gated) | Browse OneDrive folders/photos after Microsoft login; downloads join the local file list |
+| **From OneDrive** | Built, UI hidden | Code kept for later; main screen shows local upload only for now |
 | **Output target** | Planned | Show resolved Sheet (append vs new); optional override picker |
 | **Job progress** | Partial (section on Home today) | Per-file status; overall progress; errors; link to Sheet or download |
 | **Job complete / Summary** | Partial | Download CSV or “Open in Google Sheets”; filename used; error list |
@@ -343,7 +343,7 @@ npm run dev:clean
 
 ### Usage
 
-1. **Select images** — on desktop: **Upload local folder**, **Individual local files**, or **From OneDrive** (Microsoft sign-in; requires Azure client ID). On phone: **Choose photos** and/or **From OneDrive**. JPEG, PNG, WebP, HEIC; recommended 50. Tap a row/card to preview.
+1. **Select images** — on desktop: **Upload local folder** or **Individual local files**. On phone: **Choose photos**. JPEG, PNG, WebP, HEIC; recommended 50. Tap a row/card to preview. (**From OneDrive** is hidden for now.)
 2. **Optional existing log** — upload a `Camera_Trap_Analysis*.csv` to **append** new rows (header must match spec below).
 3. **Run analysis** — progress per file; **date/time come from the photo’s EXIF** (`DateTimeOriginal` when the trap took the shot), read from the **original** file bytes before any resize. If the image has no EXIF (some phone/Drive exports strip it), the app falls back to the file’s last-modified time (often “today”). Before calling the AI, the server checks your **session CSV** and **Supabase** for the same **Photo Name**. Matches are marked **Already done** (no new AI call, no second database row). Tap **Stop** anytime to halt remaining photos (the one already uploading may finish). After a stop or a full run, **upload more photos** in the same session — new uploads are auto-selected, already-analyzed photos are skipped, and **Analyze N new photo(s)** only processes waiting rows; results append to the session CSV (and Supabase when configured). Use **Clear results & re-analyze all** to wipe session memory; photos still in Supabase remain skipped unless you delete those rows in Table Editor first.
 4. **Download results** — Excel file `CTA_YYYY-MM-DD_HHmmss.xls` (opens in Excel/Sheets). Includes folder fields and field-team flags (**Has Human**, injury/foreign on animal, expert review, foreign object in scene). **Human (armed)** rows are **red**; other human rows **blue**; injury/expert/foreign flags **yellow**. Filter those columns in Excel — no separate ZIP. Plain CSV: `/api/jobs/[id]/download?format=csv`.
