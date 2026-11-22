@@ -484,37 +484,17 @@ Project skills live in `.cursor/skills/`. **`sync-readme-on-change`** requires t
 
 ---
 
-## OneDrive photo pick (built — optional)
+## OneDrive photo pick (built — UI hidden for now)
 
-Local **Upload local folder** / **Choose photos** stay as they are. **From OneDrive**:
+The OneDrive picker code remains in the repo for a later release. The main analysis screen currently offers **local folder / files / Choose photos only**.
 
-1. User clicks **From OneDrive** → Microsoft sign-in (first time only in that browser).
-2. Browse folders, select photos and/or a folder → WildEye downloads images into the analysis list.
-3. Later picks in the **same browser** reuse the saved Microsoft session (no password again). Use **Sign out** in the picker when finished on a shared PC.
-4. Analyze / CSV / Supabase path is unchanged. Trap folder name still fills Excel SourceFile / Senna / year / trap nights when present.
-
-**Do not** put a user’s OneDrive password in `.env`. Only the app registration client ID belongs there.
-
-### Azure setup (required to test)
-
-1. [Azure Portal](https://portal.azure.com) → **Microsoft Entra ID** → **App registrations** → **New registration**.
-2. Supported account types: **Accounts in any organizational directory and personal Microsoft accounts**.
-3. Platform: **Single-page application** — redirect URIs: `http://localhost:3000` and `https://YOUR-APP.vercel.app`.
-4. **API permissions** → Microsoft Graph **delegated**: `User.Read`, `Files.Read`, `Files.Read.All` (grant admin consent if your org requires it).
-5. Copy **Application (client) ID** into `.env.local` and Vercel env, then redeploy:
-
-```bash
-NEXT_PUBLIC_AZURE_CLIENT_ID=xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
-NEXT_PUBLIC_AZURE_TENANT_ID=common
-```
-
-Without `NEXT_PUBLIC_AZURE_CLIENT_ID`, the button explains that OneDrive is not configured yet.
+When re-enabled: Microsoft sign-in once, browse folders, add photos. Azure SPA client ID (`NEXT_PUBLIC_AZURE_CLIENT_ID`) is required. **Do not** put a user’s OneDrive password in `.env`.
 
 ## Future: hosted + Google Drive (planned)
 
 Hosted app on **Railway** with Google OAuth, Drive folder browse, and Sheets append/create in folder. Spec below.
 
-**Status:** Local MVP + optional OneDrive pick implemented; Google Drive / Sheets-in-folder not started.
+**Status:** Local MVP implemented; OneDrive UI hidden for now; Google Drive / Sheets-in-folder not started.
 
 ---
 
