@@ -4,7 +4,6 @@ import { createJob, deleteOldJobs, getJob } from "@/lib/jobs-store";
 import type { FileJobState, JobPollResponse } from "@/lib/types";
 import { defaultCsvFilename, filenameFromUpload } from "@/lib/csv";
 import { isAcceptedImage } from "@/lib/image-accept";
-import { checkJobRateLimit, JOB_RATE_LIMIT } from "@/lib/job-rate-limit";
 
 export const runtime = "nodejs";
 export const maxDuration = 300;
@@ -56,19 +55,6 @@ export async function POST(request: Request) {
 
 async function handlePost(request: Request) {
   deleteOldJobs();
-
-  const rate = checkJobRateLimit(request);
-  if (!rate.ok) {
-    return NextResponse.json(
-      {
-        error: `Too many analysis jobs from this network (max ${JOB_RATE_LIMIT.maxJobs} per hour). Try again in about ${Math.ceil(rate.retryAfterSec / 60)} minute(s).`,
-      },
-      {
-        status: 429,
-        headers: { "Retry-After": String(rate.retryAfterSec) },
-      },
-    );
-  }
 
   if (!process.env.OPENAI_API_KEY?.trim()) {
     return NextResponse.json(

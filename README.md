@@ -460,8 +460,7 @@ For real Forest First analysis (small trusted team):
 
 - **Shared team login + password** — `/login` validates **both** `WILDEYE_ACCESS_USERNAME` and `WILDEYE_ACCESS_PASSWORD`, then sets a signed httpOnly cookie. All pages and `/api/*` (except `/api/health` minimal + auth routes) require sign-in when credentials are set. On **Vercel Production**, both are **required** (site stays locked if unset).
 - **Sign out** in the sidebar clears the cookie.
-- **Upload limits** — max 50 images/batch, 15 MB/image; import files max 10 MB and `.csv`/`.xlsx`/`.xls` only.
-- **Job rate limit** — about 20 analysis jobs per hour per network address (soft, in-memory).
+- **Upload limits** — max 50 images/batch, 15 MB/image; import files max 10 MB and `.csv`/`.xlsx`/`.xls` only. Large folders are chunked by the UI (no per-hour job count limit).
 - **Health** — public `/api/health` returns only `{ ok, service, supabaseConfigured }`; full LLM/Supabase diagnostics need a valid session.
 - **Supabase RLS** — tables deny anon access; server Secret key still inserts (see migration `20261122_enable_rls.sql`).
 
