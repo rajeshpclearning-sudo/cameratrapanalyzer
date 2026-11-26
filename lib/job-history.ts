@@ -1,3 +1,5 @@
+export type JobHistoryOutcome = "completed" | "partial" | "failed";
+
 export type JobHistoryEntry = {
   id: string;
   completedAt: number;
@@ -9,6 +11,8 @@ export type JobHistoryEntry = {
   llmCalls: number;
   burstCopied: number;
   burstInferred?: number;
+  /** How the run finished — older entries may omit this (treated as completed). */
+  outcome?: JobHistoryOutcome;
   /** Stored only when CSV is small enough for localStorage */
   csvContent?: string;
 };
@@ -33,10 +37,18 @@ export function saveJobHistory(entry: JobHistoryEntry): void {
   if (typeof window === "undefined") return;
   const list = loadJobHistory().filter((e) => e.id !== entry.id);
   list.unshift(entry);
-  localStorage.setItem(
-    STORAGE_KEY,
-    JSON.stringify(list.slice(0, MAX_ENTRIES)),
-  );
+  const trimmed = list.slice(0, MAX_ENTRIES);
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(trimmed));
+  } catch {
+    // Quota exceeded — retry without CSV payloads.
+    const slim = trimmed.map(({ csvContent: _c, ...rest }) => rest);
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(slim));
+    } catch {
+      // Give up quietly; analysis results may still be downloadable from the session.
+    }
+  }
 }
 
 export function deleteJobHistoryEntry(id: string): void {
@@ -52,6 +64,35 @@ export function clearJobHistory(): void {
 
 export function canStoreCsv(content: string): boolean {
   return new Blob([content]).size <= MAX_CSV_BYTES;
+}
+
+/** Classify a finished job for Log Library badges. */
+export function deriveJobHistoryOutcome(input: {
+  status: string;
+  done: number;
+  errors: number;
+  total: number;
+}): JobHistoryOutcome {
+  const { status, done, errors, total } = input;
+  if (done <= 0) return "failed";
+  if (status === "cancelled" || status === "failed") return "partial";
+  if (errors > 0) return "partial";
+  if (total > 0 && done < total) return "partial";
+  return "completed";
+}
+
+export function jobHistoryOutcomeLabel(
+  outcome: JobHistoryOutcome | undefined,
+): string {
+  switch (outcome) {
+    case "failed":
+      return "Failed";
+    case "partial":
+      return "Partial";
+    case "completed":
+    default:
+      return "Completed";
+  }
 }
 
 export function downloadCsvFromHistory(entry: JobHistoryEntry): void {

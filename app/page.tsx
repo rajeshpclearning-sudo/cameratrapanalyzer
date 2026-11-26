@@ -8,6 +8,7 @@ import { PreviewModal } from "@/app/components/PreviewModal";
 import { RuleBookView } from "@/app/components/RuleBookView";
 import {
   canStoreCsv,
+  deriveJobHistoryOutcome,
   saveJobHistory,
 } from "@/lib/job-history";
 import { readApiJson } from "@/lib/api-client";
@@ -302,7 +303,9 @@ export default function Home() {
 
   useEffect(() => {
     if (
-      (poll?.status !== "completed" && poll?.status !== "cancelled") ||
+      (poll?.status !== "completed" &&
+        poll?.status !== "cancelled" &&
+        poll?.status !== "failed") ||
       !jobId ||
       savedHistoryRef.current
     ) {
@@ -337,6 +340,12 @@ export default function Home() {
       const skipped = poll.files.filter(
         (f) => f.status === "skipped" || f.status === "already_done",
       ).length;
+      const outcome = deriveJobHistoryOutcome({
+        status: poll.status,
+        done,
+        errors,
+        total: poll.total,
+      });
 
       saveJobHistory({
         id: jobId,
@@ -349,6 +358,7 @@ export default function Home() {
         llmCalls: poll.stats?.llmCalls ?? 0,
         burstCopied: poll.stats?.burstCopied ?? 0,
         burstInferred: poll.stats?.burstInferred ?? 0,
+        outcome,
         csvContent,
       });
     })();
@@ -1460,7 +1470,7 @@ export default function Home() {
                     <div className="flex items-start gap-sm rounded-lg border border-primary/30 bg-primary/5 px-sm py-xs">
                       <Icon name="check_circle" className="mt-0.5 shrink-0 text-primary" />
                       <p className="text-label-md text-on-surface-variant">
-                        All photos analyzed. Saved to Log Library if the CSV was small enough to cache.
+                        All photos analyzed. Saved to Log Library (CSV cached when small enough).
                       </p>
                     </div>
                   )}

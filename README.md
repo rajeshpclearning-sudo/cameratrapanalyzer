@@ -43,7 +43,7 @@ Use this section to design screens in [Stitch](https://stitch.withgoogle.com). I
 | **Home / Analyze** | Built (local MVP) | Single scrollable page: pick files, optional CSV, run job, progress, download |
 | **Import Log** | Built | Upload past analysis (.xlsx, .xls, .csv) directly to Supabase — no photos required |
 | **Species Rules** | Built | Consolidated FFS Station C8 wild-animal rules + corrections log; pending preview feedback |
-| **Log Library** | Built | Browser localStorage history of past analysis runs (up to 30) |
+| **Log Library** | Built | Browser localStorage history of past analysis runs (up to 30), including **Completed** / **Partial** / **Failed** labels |
 | **Sign in** | Built | Shared Forest First team login + password on `/login` (split brand layout: logo + WildEye Analyzer / Team sign-in). Optional Microsoft sign-in remains for hidden OneDrive pick. |
 | **Dashboard / Select from Drive** | Planned | Google Drive browse still planned |
 | **From OneDrive** | Built, UI hidden | Code kept for later; main screen shows local upload only for now |
@@ -182,7 +182,7 @@ Each analyzed photo becomes **one row**. Designers can mock this as a table or G
 |---------|--------|
 | HEIC / HEIF upload (server converts to JPEG) | Done |
 | Thumbnails + click row to **preview** image and results | Done |
-| **Log Library** (browser localStorage, up to 30 runs) | Done |
+| **Log Library** (browser localStorage, up to 30 runs; completed / partial / failed) | Done |
 | **Import Log** — Excel/CSV upload to Supabase (sidebar) | Done |
 | **Empty-frame skip** (no LLM on uniform frames) | Done |
 | **Burst deduplication** (shots within 2s share one LLM call; Human/empty not copied) | Done |
