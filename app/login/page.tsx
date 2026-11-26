@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, Suspense, useState } from "react";
+import { FormEvent, PointerEvent, Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 
 function LoginForm() {
@@ -8,8 +8,22 @@ function LoginForm() {
   const search = useSearchParams();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+
+  function revealPassword(e: PointerEvent<HTMLButtonElement>) {
+    e.preventDefault();
+    e.currentTarget.setPointerCapture(e.pointerId);
+    setShowPassword(true);
+  }
+
+  function hidePassword(e: PointerEvent<HTMLButtonElement>) {
+    if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+      e.currentTarget.releasePointerCapture(e.pointerId);
+    }
+    setShowPassword(false);
+  }
 
   const configError = search.get("error") === "not_configured";
   const nextPath = search.get("next") || "/";
@@ -94,15 +108,53 @@ function LoginForm() {
               <span className="block text-[11px] font-medium uppercase tracking-[0.14em] text-white/45">
                 Password
               </span>
-              <input
-                type="password"
-                name="password"
-                autoComplete="current-password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="min-h-12 w-full rounded-lg border border-white/15 bg-[#1a1a1a] px-4 text-white outline-none transition focus:border-[#8fad8a]"
-                required
-              />
+              <div className="relative">
+                <input
+                  type={showPassword ? "text" : "password"}
+                  name="password"
+                  autoComplete="current-password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="min-h-12 w-full rounded-lg border border-white/15 bg-[#1a1a1a] py-2 pl-4 pr-12 text-white outline-none transition focus:border-[#8fad8a]"
+                  required
+                />
+                <button
+                  type="button"
+                  tabIndex={-1}
+                  aria-label="Hold to show password"
+                  title="Hold to show password"
+                  onPointerDown={revealPassword}
+                  onPointerUp={hidePassword}
+                  onPointerCancel={hidePassword}
+                  onContextMenu={(e) => e.preventDefault()}
+                  className="absolute right-1 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-md text-white/45 transition hover:text-white/80 active:text-[#8fad8a] select-none touch-none"
+                >
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.75"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    className="h-5 w-5"
+                    aria-hidden
+                  >
+                    {showPassword ? (
+                      <>
+                        <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" />
+                        <circle cx="12" cy="12" r="3" />
+                      </>
+                    ) : (
+                      <>
+                        <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" />
+                        <circle cx="12" cy="12" r="3" />
+                        <path d="M4 4l16 16" />
+                      </>
+                    )}
+                  </svg>
+                </button>
+              </div>
             </label>
 
             {error && (

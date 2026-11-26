@@ -458,7 +458,7 @@ For real Forest First analysis (small trusted team):
 
 ### Built into the app
 
-- **Shared team login + password** — `/login` is a dark split-screen (Forest First logo + **WildEye Analyzer** on the left; **Team sign-in** form on the right). It validates **both** `WILDEYE_ACCESS_USERNAME` and `WILDEYE_ACCESS_PASSWORD`, then sets a signed httpOnly cookie. All pages and `/api/*` (except `/api/health` minimal + auth routes) require sign-in when credentials are set. On **Vercel Production**, both are **required** (site stays locked if unset).
+- **Shared team login + password** — `/login` is a dark split-screen (Forest First logo + **WildEye Analyzer** on the left; **Team sign-in** form on the right). Password field has a hold-to-reveal eye (shows only while pressed). Sign-in validates **both** `WILDEYE_ACCESS_USERNAME` and `WILDEYE_ACCESS_PASSWORD`, then sets a signed httpOnly cookie. All pages and `/api/*` (except `/api/health` minimal + auth routes) require sign-in when credentials are set. On **Vercel Production**, both are **required** (site stays locked if unset).
 - **Sign out** in the sidebar clears the cookie.
 - **Upload limits** — max 50 images/batch, 15 MB/image; import files max 10 MB and `.csv`/`.xlsx`/`.xls` only. Large folders are chunked by the UI (no per-hour job count limit).
 - **Health** — public `/api/health` returns only `{ ok, service, supabaseConfigured }`; full LLM/Supabase diagnostics need a valid session.
