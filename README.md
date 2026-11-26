@@ -44,7 +44,7 @@ Use this section to design screens in [Stitch](https://stitch.withgoogle.com). I
 | **Import Log** | Built | Upload past analysis (.xlsx, .xls, .csv) directly to Supabase — no photos required |
 | **Species Rules** | Built | Consolidated FFS Station C8 wild-animal rules + corrections log; pending preview feedback |
 | **Log Library** | Built | Browser localStorage history of past analysis runs (up to 30) |
-| **Sign in** | Partial | Optional Microsoft sign-in for **From OneDrive** (browser-cached). Full app gate still planned. |
+| **Sign in** | Built | Shared Forest First team login + password on `/login` (split brand layout: logo + WildEye Analyzer / Team sign-in). Optional Microsoft sign-in remains for hidden OneDrive pick. |
 | **Dashboard / Select from Drive** | Planned | Google Drive browse still planned |
 | **From OneDrive** | Built, UI hidden | Code kept for later; main screen shows local upload only for now |
 | **Output target** | Planned | Show resolved Sheet (append vs new); optional override picker |
@@ -458,7 +458,7 @@ For real Forest First analysis (small trusted team):
 
 ### Built into the app
 
-- **Shared team login + password** — `/login` validates **both** `WILDEYE_ACCESS_USERNAME` and `WILDEYE_ACCESS_PASSWORD`, then sets a signed httpOnly cookie. All pages and `/api/*` (except `/api/health` minimal + auth routes) require sign-in when credentials are set. On **Vercel Production**, both are **required** (site stays locked if unset).
+- **Shared team login + password** — `/login` is a dark split-screen (Forest First logo + **WildEye Analyzer** on the left; **Team sign-in** form on the right). It validates **both** `WILDEYE_ACCESS_USERNAME` and `WILDEYE_ACCESS_PASSWORD`, then sets a signed httpOnly cookie. All pages and `/api/*` (except `/api/health` minimal + auth routes) require sign-in when credentials are set. On **Vercel Production**, both are **required** (site stays locked if unset).
 - **Sign out** in the sidebar clears the cookie.
 - **Upload limits** — max 50 images/batch, 15 MB/image; import files max 10 MB and `.csv`/`.xlsx`/`.xls` only. Large folders are chunked by the UI (no per-hour job count limit).
 - **Health** — public `/api/health` returns only `{ ok, service, supabaseConfigured }`; full LLM/Supabase diagnostics need a valid session.
