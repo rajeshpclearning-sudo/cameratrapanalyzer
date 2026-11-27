@@ -347,7 +347,7 @@ export default function Home() {
         total: poll.total,
       });
 
-      saveJobHistory({
+      const entry = {
         id: jobId,
         completedAt: Date.now(),
         downloadFilename: poll.downloadFilename,
@@ -360,7 +360,17 @@ export default function Home() {
         burstInferred: poll.stats?.burstInferred ?? 0,
         outcome,
         csvContent,
-      });
+      };
+      saveJobHistory(entry);
+      try {
+        await fetch("/api/analysis-runs", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(entry),
+        });
+      } catch {
+        // Local cache still holds the run; cloud sync can retry on next finish.
+      }
     })();
   }, [poll, jobId, syncCsvContent]);
 

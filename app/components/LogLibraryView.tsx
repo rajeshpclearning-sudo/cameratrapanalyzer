@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   clearJobHistory,
   deleteJobHistoryEntry,
   downloadCsvFromHistory,
   jobHistoryOutcomeLabel,
   loadJobHistory,
+  saveJobHistory,
   type JobHistoryEntry,
   type JobHistoryOutcome,
 } from "@/lib/job-history";
@@ -16,6 +17,8 @@ function Icon({ name, className = "" }: { name: string; className?: string }) {
     <span className={`material-symbols-outlined ${className}`}>{name}</span>
   );
 }
+
+type LibraryEntry = JobHistoryEntry & { hasCsv?: boolean };
 
 function outcomeBadgeClass(outcome: JobHistoryOutcome | undefined): string {
   switch (outcome) {
@@ -38,18 +41,149 @@ function resolveOutcome(entry: JobHistoryEntry): JobHistoryOutcome {
   return "completed";
 }
 
+function mergeRuns(
+  cloud: LibraryEntry[],
+  local: JobHistoryEntry[],
+): LibraryEntry[] {
+  const map = new Map<string, LibraryEntry>();
+  for (const entry of local) {
+    map.set(entry.id, {
+      ...entry,
+      hasCsv: Boolean(entry.csvContent) || undefined,
+    });
+  }
+  // Cloud wins on conflict (team source of truth).
+  for (const entry of cloud) {
+    const prev = map.get(entry.id);
+    map.set(entry.id, {
+      ...entry,
+      csvContent: entry.csvContent ?? prev?.csvContent,
+      hasCsv: entry.hasCsv || Boolean(entry.csvContent) || Boolean(prev?.csvContent),
+    });
+  }
+  return [...map.values()].sort((a, b) => b.completedAt - a.completedAt);
+}
+
 type Props = {
   onOpenAnalysis: () => void;
 };
 
 export function LogLibraryView({ onOpenAnalysis }: Props) {
-  const [entries, setEntries] = useState<JobHistoryEntry[]>([]);
+  const [entries, setEntries] = useState<LibraryEntry[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [cloudNote, setCloudNote] = useState<string | null>(null);
 
-  const refresh = () => setEntries(loadJobHistory());
+  const refresh = useCallback(async () => {
+    setLoading(true);
+    const local = loadJobHistory();
+    try {
+      const res = await fetch("/api/analysis-runs");
+      const data = (await res.json()) as {
+        configured?: boolean;
+        runs?: LibraryEntry[];
+        error?: string;
+        needsMigration?: boolean;
+      };
+
+      if (!res.ok || data.error) {
+        setEntries(
+          local.map((e) => ({
+            ...e,
+            hasCsv: Boolean(e.csvContent),
+          })),
+        );
+        if (data.needsMigration) {
+          setCloudNote(
+            "Cloud Log Library table is not set up yet. Run the analysis_runs SQL migration in Supabase, then redeploy. Showing this browser’s cache only.",
+          );
+        } else if (data.configured === false) {
+          setCloudNote(
+            "Supabase is not configured on the server. Showing this browser’s cache only.",
+          );
+        } else if (data.error) {
+          setCloudNote(
+            `Could not load cloud history (${data.error}). Showing this browser’s cache only.`,
+          );
+        } else {
+          setCloudNote(null);
+        }
+        return;
+      }
+
+      const cloud = data.runs ?? [];
+      // When cloud has data, refresh the browser cache from it (keep local CSV blobs).
+      if (cloud.length > 0) {
+        clearJobHistory();
+        for (const run of [...cloud].reverse()) {
+          const { hasCsv: _h, ...rest } = run;
+          saveJobHistory(rest);
+        }
+        for (const loc of local) {
+          if (loc.csvContent && cloud.some((c) => c.id === loc.id)) {
+            saveJobHistory(loc);
+          }
+        }
+      }
+
+      setEntries(mergeRuns(cloud, local));
+      setCloudNote(null);
+    } catch {
+      setEntries(
+        local.map((e) => ({
+          ...e,
+          hasCsv: Boolean(e.csvContent),
+        })),
+      );
+      setCloudNote(
+        "Could not reach cloud history. Showing this browser’s cache only.",
+      );
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
   useEffect(() => {
-    refresh();
-  }, []);
+    void refresh();
+  }, [refresh]);
+
+  async function removeEntry(id: string) {
+    deleteJobHistoryEntry(id);
+    try {
+      await fetch(`/api/analysis-runs?id=${encodeURIComponent(id)}`, {
+        method: "DELETE",
+      });
+    } catch {
+      /* local already removed */
+    }
+    await refresh();
+  }
+
+  async function clearAll() {
+    if (
+      !confirm(
+        "Clear all saved logs for the Forest First team (cloud + this browser)?",
+      )
+    ) {
+      return;
+    }
+    clearJobHistory();
+    try {
+      await fetch("/api/analysis-runs", { method: "DELETE" });
+    } catch {
+      /* local already cleared */
+    }
+    await refresh();
+  }
+
+  function downloadEntry(entry: LibraryEntry) {
+    if (entry.csvContent) {
+      downloadCsvFromHistory(entry);
+      return;
+    }
+    if (entry.hasCsv) {
+      window.location.href = `/api/analysis-runs/${encodeURIComponent(entry.id)}/download`;
+    }
+  }
 
   return (
     <div className="mx-auto w-full max-w-content p-lg">
@@ -57,8 +191,8 @@ export function LogLibraryView({ onOpenAnalysis }: Props) {
         <div>
           <h2 className="text-headline-md font-semibold">Log Library</h2>
           <p className="text-label-md text-on-surface-variant">
-            Past analysis runs saved in this browser (up to 30). Includes
-            completed, partial, and failed runs.
+            Past analysis runs for the Forest First team (saved in the cloud;
+            still there after logout). Up to 50 recent runs.
           </p>
         </div>
         <div className="flex gap-xs">
@@ -72,12 +206,7 @@ export function LogLibraryView({ onOpenAnalysis }: Props) {
           {entries.length > 0 && (
             <button
               type="button"
-              onClick={() => {
-                if (confirm("Clear all saved logs from this browser?")) {
-                  clearJobHistory();
-                  refresh();
-                }
-              }}
+              onClick={() => void clearAll()}
               className="rounded-xl border border-outline-variant px-md py-2 text-on-surface-variant hover:border-error hover:text-error"
             >
               Clear all
@@ -86,18 +215,29 @@ export function LogLibraryView({ onOpenAnalysis }: Props) {
         </div>
       </div>
 
-      {entries.length === 0 ? (
+      {cloudNote && (
+        <div className="mb-md rounded-xl border border-outline-variant bg-surface-container-high px-md py-sm text-label-md text-on-surface-variant">
+          {cloudNote}
+        </div>
+      )}
+
+      {loading ? (
+        <div className="rounded-xl border border-dashed border-outline-variant bg-surface-container-low p-xl text-center text-label-md text-on-surface-variant">
+          Loading saved runs…
+        </div>
+      ) : entries.length === 0 ? (
         <div className="rounded-xl border border-dashed border-outline-variant bg-surface-container-low p-xl text-center">
           <Icon name="database" className="mb-sm text-5xl text-on-surface-variant" />
           <p className="text-label-md text-on-surface-variant">
-            No saved runs yet. Run an analysis to see it here — including
-            partial or failed jobs.
+            No saved runs yet. Finish an analysis (including partial or failed)
+            to see it here after logout.
           </p>
         </div>
       ) : (
         <ul className="space-y-sm">
           {entries.map((entry) => {
             const outcome = resolveOutcome(entry);
+            const canDownload = Boolean(entry.csvContent) || Boolean(entry.hasCsv);
             return (
               <li
                 key={entry.id}
@@ -124,10 +264,10 @@ export function LogLibraryView({ onOpenAnalysis }: Props) {
                   </p>
                 </div>
                 <div className="flex gap-xs">
-                  {entry.csvContent ? (
+                  {canDownload ? (
                     <button
                       type="button"
-                      onClick={() => downloadCsvFromHistory(entry)}
+                      onClick={() => downloadEntry(entry)}
                       className="flex items-center gap-xs rounded-lg border border-primary px-sm py-2 text-primary hover:bg-primary/5"
                     >
                       <Icon name="download" className="text-sm" />
@@ -140,10 +280,7 @@ export function LogLibraryView({ onOpenAnalysis }: Props) {
                   )}
                   <button
                     type="button"
-                    onClick={() => {
-                      deleteJobHistoryEntry(entry.id);
-                      refresh();
-                    }}
+                    onClick={() => void removeEntry(entry.id)}
                     className="rounded-lg border border-outline-variant p-2 text-on-surface-variant hover:text-error"
                     aria-label="Delete entry"
                   >

@@ -43,7 +43,7 @@ Use this section to design screens in [Stitch](https://stitch.withgoogle.com). I
 | **Home / Analyze** | Built (local MVP) | Single scrollable page: pick files, optional CSV, run job, progress, download |
 | **Import Log** | Built | Upload past analysis (.xlsx, .xls, .csv) directly to Supabase — no photos required |
 | **Species Rules** | Built | Consolidated FFS Station C8 wild-animal rules + corrections log; pending preview feedback |
-| **Log Library** | Built | Browser localStorage history of past analysis runs (up to 30), including **Completed** / **Partial** / **Failed** labels |
+| **Log Library** | Built | Cloud-backed team history in Supabase (`analysis_runs`) — survives logout/login; **Completed** / **Partial** / **Failed** labels; browser cache as fallback |
 | **Sign in** | Built | Shared Forest First team login + password on `/login` (split brand layout: logo + WildEye Analyzer / Team sign-in). Optional Microsoft sign-in remains for hidden OneDrive pick. |
 | **Dashboard / Select from Drive** | Planned | Google Drive browse still planned |
 | **From OneDrive** | Built, UI hidden | Code kept for later; main screen shows local upload only for now |
@@ -182,7 +182,7 @@ Each analyzed photo becomes **one row**. Designers can mock this as a table or G
 |---------|--------|
 | HEIC / HEIF upload (server converts to JPEG) | Done |
 | Thumbnails + click row to **preview** image and results | Done |
-| **Log Library** (browser localStorage, up to 30 runs; completed / partial / failed) | Done |
+| **Log Library** (Supabase `analysis_runs` + browser cache; completed / partial / failed) | Done |
 | **Import Log** — Excel/CSV upload to Supabase (sidebar) | Done |
 | **Empty-frame skip** (no LLM on uniform frames) | Done |
 | **Burst deduplication** (shots within 2s share one LLM call; Human/empty not copied) | Done |
@@ -347,7 +347,7 @@ npm run dev:clean
 2. **Optional existing log** — upload a `Camera_Trap_Analysis*.csv` to **append** new rows (header must match spec below).
 3. **Run analysis** — progress per file; **date/time come from the photo’s EXIF** (`DateTimeOriginal` when the trap took the shot), read from the **original** file bytes before any resize. If the image has no EXIF (some phone/Drive exports strip it), the app falls back to the file’s last-modified time (often “today”). Before calling the AI, the server checks your **session CSV** and **Supabase** for the same **Photo Name**. Matches are marked **Already done** (no new AI call, no second database row). Tap **Stop** anytime to halt remaining photos (the one already uploading may finish). After a stop or a full run, **upload more photos** in the same session — new uploads are auto-selected, already-analyzed photos are skipped, and **Analyze N new photo(s)** only processes waiting rows; results append to the session CSV (and Supabase when configured). Use **Clear results & re-analyze all** to wipe session memory; photos still in Supabase remain skipped unless you delete those rows in Table Editor first.
 4. **Download results** — Excel file `CTA_YYYY-MM-DD_HHmmss.xls` (opens in Excel/Sheets). Includes folder fields and field-team flags (**Has Human**, injury/foreign on animal, expert review, foreign object in scene). **Human (armed)** rows are **red**; other human rows **blue**; injury/expert/foreign flags **yellow**. Filter those columns in Excel — no separate ZIP. Plain CSV: `/api/jobs/[id]/download?format=csv`.
-5. **Optional Supabase** — when configured, each **newly analyzed** row in a finished job is inserted into `camera_trap_sightings` (rows from an uploaded existing CSV or earlier session rows are not re-inserted).
+5. **Optional Supabase** — when configured, each **newly analyzed** row in a finished job is inserted into `camera_trap_sightings` (rows from an uploaded existing CSV or earlier session rows are not re-inserted). Finished jobs (including partial/failed) are also upserted into **`analysis_runs`** for Log Library (survives logout).
 6. **Import Log** (sidebar) — upload a past analysis file in **Excel** (`.xlsx`, `.xls`) or **CSV** with the same column header as below. Preview rows, then **Import to Supabase**. If this browser imported a file with the **same filename** before, a warning appears and you must click **Import anyway** (tracking is per-browser in localStorage, not across devices). Re-importing still adds duplicate rows to Supabase.
 
 ### Optional: Supabase backup (personal, no login)
@@ -377,7 +377,7 @@ Creates project `camera-trap` in Mumbai (`ap-south-1`) and runs [`supabase/schem
 2. Open **SQL Editor** → **New query**, paste the contents of [`supabase/schema.sql`](supabase/schema.sql), and **Run**.
 3. Copy two values into `.env.local` (see below — Supabase moved them in the dashboard).
 4. Restart `npm run dev`.
-5. Run an analysis. In Supabase **Table Editor → camera_trap_sightings**, you should see one row per newly analyzed photo.
+5. Run an analysis. In Supabase **Table Editor → camera_trap_sightings**, you should see one row per newly analyzed photo. **Log Library** needs table **`analysis_runs`** — if you created the project from an older `schema.sql`, also run [`supabase/migrations/20261127_analysis_runs.sql`](supabase/migrations/20261127_analysis_runs.sql) once in the SQL Editor.
 
 Columns match the log sheet: photo name, date, time, species, individuals, behavior, status, **Has Human / injury / expert-review / foreign-object flags**, plus `job_id` and `created_at`. If env vars are missing, the app works as before (CSV/Excel only).
 
@@ -474,7 +474,7 @@ For real Forest First analysis (small trusted team):
 6. Set a **spend limit / alert** on OpenRouter or OpenAI.
 7. Keep Azure OneDrive redirect URIs limited to your real domain (+ localhost for dev).
 8. Treat trap photos as sensitive (people/locations); keep Excel downloads inside the team.
-9. Periodically export `camera_trap_sightings` from Supabase as backup.
+9. Periodically export `camera_trap_sightings` (and `analysis_runs` for Log Library) from Supabase as backup. Run `supabase/migrations/20261127_analysis_runs.sql` once if that table is missing.
 10. After deploy: open the site logged out → login screen; wrong password fails; correct password can analyze; `POST /api/jobs` without cookie returns **401**.
 
 ### Cursor agent skills
@@ -776,9 +776,12 @@ Rough savings: downscaling 50–80% image tokens; skipping empty frames 30–70%
 │   ├── upload-chunks.ts          # Split large uploads under Vercel 4.5 MB body limit
 │   ├── supabase.ts               # Optional Supabase client (server)
 │   ├── persist-sightings.ts      # Insert analysis rows after jobs
+│   ├── analysis-runs.ts          # Log Library cloud history (analysis_runs)
+│   ├── job-history.ts            # Browser cache for Log Library
 │   ├── sheets.ts                 # Resolve append vs create, append rows
 │   └── jobs.ts
 ├── supabase/schema.sql           # One-time table setup for optional backup
+├── supabase/migrations/20261127_analysis_runs.sql
 ├── prisma/schema.prisma
 ├── railway.toml
 └── .env.example
