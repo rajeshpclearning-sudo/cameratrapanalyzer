@@ -203,7 +203,7 @@ Vercel runs **serverless** functions. This app finishes analysis **inside** `POS
    |----------|--------|
    | `OPENAI_API_KEY` | OpenRouter `sk-or-v1-...` or OpenAI `sk-...` |
    | `OPENAI_BASE_URL` | `https://openrouter.ai/api/v1` (OpenRouter only) |
-   | `LLM_MODEL` | `openai/gpt-4o-mini` (OpenRouter) |
+   | `LLM_MODEL` | e.g. `google/gemini-3.8-flash` or `openai/gpt-4o-mini` (OpenRouter) |
    | `OPENROUTER_SITE_URL` | `https://YOUR-APP.vercel.app` |
    | `SUPABASE_URL` / `SUPABASE_SERVICE_ROLE_KEY` | Optional cloud save |
 | `WILDEYE_ACCESS_USERNAME` | **Required on Vercel Production** — shared team login ID |
@@ -244,7 +244,7 @@ Drive access is through the **phone’s picker**, not Google sign-in inside the 
    |----------|--------|
    | `OPENAI_API_KEY` | Your OpenRouter `sk-or-v1-...` key |
    | `OPENAI_BASE_URL` | `https://openrouter.ai/api/v1` |
-   | `LLM_MODEL` | `openai/gpt-4o-mini` |
+   | `LLM_MODEL` | e.g. `google/gemini-3.8-flash` or `openai/gpt-4o-mini` |
    | `OPENROUTER_SITE_URL` | `https://cameratrapanalyzer-production.up.railway.app` (your public domain) |
    | `SUPABASE_URL` | `https://YOUR_PROJECT_REF.supabase.co` (not the dashboard link) |
    | `SUPABASE_SERVICE_ROLE_KEY` | Secret key from Supabase → Settings → API Keys |
@@ -648,7 +648,7 @@ sequenceDiagram
 }
 ```
 
-Use JSON schema / structured output (OpenAI `json_schema` or Gemini JSON mode).
+Use JSON schema / structured output (OpenAI `json_schema` or Gemini JSON mode). Vision calls allow up to 4096 output tokens (retry once at 8192) so reasoning models such as Gemini Flash can finish the JSON; Gemini/GPT-5 calls also request low reasoning effort.
 
 ### Prompt guidelines
 

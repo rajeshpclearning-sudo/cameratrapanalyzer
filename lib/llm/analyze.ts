@@ -272,13 +272,52 @@ function applyArmedHumanLabel(parsed: LlmAnalysis): void {
   }
 }
 
-export async function analyzeImage(jpegBuffer: Buffer): Promise<LlmAnalysis> {
-  const base64 = jpegBuffer.toString("base64");
-  const openai = getClient();
+function modelUsesReasoning(model: string): boolean {
+  const id = model.toLowerCase();
+  return (
+    id.includes("gemini") ||
+    id.includes("gpt-5") ||
+    id.includes("o1") ||
+    id.includes("o3") ||
+    id.includes("o4")
+  );
+}
 
+function messageText(content: unknown): string {
+  if (typeof content === "string") return content;
+  if (Array.isArray(content)) {
+    return content
+      .map((part) => {
+        if (typeof part === "string") return part;
+        if (part && typeof part === "object" && "text" in part) {
+          return String((part as { text?: unknown }).text ?? "");
+        }
+        return "";
+      })
+      .join("");
+  }
+  return "";
+}
+
+function parseAnalysisJson(content: string): LlmAnalysis {
+  let text = content.trim();
+  const fence = text.match(/```(?:json)?\s*([\s\S]*?)```/i);
+  if (fence?.[1]) text = fence[1].trim();
+  const start = text.indexOf("{");
+  const end = text.lastIndexOf("}");
+  if (start >= 0 && end > start) text = text.slice(start, end + 1);
+  return JSON.parse(text) as LlmAnalysis;
+}
+
+async function requestAnalysisJson(
+  jpegBase64: string,
+  maxTokens: number,
+): Promise<string> {
+  const openai = getClient();
   const systemPrompt = await buildSystemPrompt();
-  const response = await openai.chat.completions.create({
-    model: getModel(),
+  const model = getModel();
+  const body: Record<string, unknown> = {
+    model,
     messages: [
       { role: "system", content: systemPrompt },
       {
@@ -310,12 +349,13 @@ export async function analyzeImage(jpegBuffer: Buffer): Promise<LlmAnalysis> {
               "set has_weapon true and species_common to Human (armed). " +
               "Flag injury_or_foreign_on_animal for wounds/snares/foreign material ON the animal. " +
               "Flag needs_expert_review when unsure. Flag has_foreign_object_scene for snares/trash/gear in the scene. " +
-              "Honor any PENDING USER FEEDBACK in the system prompt for similar mistakes.",
+              "Honor any PENDING USER FEEDBACK in the system prompt for similar mistakes. " +
+              "Reply with the JSON object only.",
           },
           {
             type: "image_url",
             image_url: {
-              url: `data:image/jpeg;base64,${base64}`,
+              url: `data:image/jpeg;base64,${jpegBase64}`,
               // "low" missed people/legs/bags at frame edges; use high for trap ID.
               detail: "high",
             },
@@ -324,15 +364,40 @@ export async function analyzeImage(jpegBuffer: Buffer): Promise<LlmAnalysis> {
       },
     ],
     response_format: responseSchema,
-    max_tokens: 550,
-  });
+    max_tokens: maxTokens,
+  };
 
-  const content = response.choices[0]?.message?.content;
-  if (!content) {
-    throw new Error("Empty LLM response");
+  // Reasoning models spend output tokens on thinking; keep that short for ID.
+  if (modelUsesReasoning(model)) {
+    body.reasoning_effort = "low";
   }
 
-  const parsed = JSON.parse(content) as LlmAnalysis;
+  const response = await openai.chat.completions.create(
+    body as unknown as Parameters<typeof openai.chat.completions.create>[0],
+  );
+  const choice = "choices" in response ? response.choices[0] : undefined;
+  const content = messageText(choice?.message?.content);
+  if (!content.trim()) {
+    throw new Error("Empty LLM response");
+  }
+  return content;
+}
+
+export async function analyzeImage(jpegBuffer: Buffer): Promise<LlmAnalysis> {
+  const base64 = jpegBuffer.toString("base64");
+
+  let parsed: LlmAnalysis;
+  try {
+    parsed = parseAnalysisJson(await requestAnalysisJson(base64, 4096));
+  } catch (firstErr) {
+    try {
+      parsed = parseAnalysisJson(await requestAnalysisJson(base64, 8192));
+    } catch {
+      const message =
+        firstErr instanceof Error ? firstErr.message : String(firstErr);
+      throw new Error(`Could not read model JSON: ${message}`);
+    }
+  }
   ensureReviewFields(parsed);
 
   // Critical: models often set has_human true but has_animal false ("human ≠ animal"),
