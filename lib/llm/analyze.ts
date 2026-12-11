@@ -305,6 +305,7 @@ export async function analyzeImage(jpegBuffer: Buffer): Promise<LlmAnalysis> {
               "Indian Hare: long upright ears, lagomorph hop/crouch — not chevrotain. " +
               "Indian Muntjac: small reddish deer with dark forehead ridges, usually unspotted — not chevrotain or Spotted Deer. " +
               "Leopard Cat: small spotted wild cat with forehead stripes — not Common Leopard or civet. " +
+              "Gaur is huge wild cattle (shoulder hump, pale lower legs, short cattle tail). Never label a small long-tailed civet, mongoose, or cat as Gaur — Common Palm Civet has a long unringed black-tipped tail. " +
               "If a person clearly carries or holds a weapon (gun, rifle, bow, spear, machete, etc.), " +
               "set has_weapon true and species_common to Human (armed). " +
               "Flag injury_or_foreign_on_animal for wounds/snares/foreign material ON the animal. " +

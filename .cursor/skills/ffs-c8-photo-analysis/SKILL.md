@@ -58,6 +58,7 @@ Full text lives in `lib/llm/ffs-c8-rules.md`. Canonical name list: [`lib/species
 3. **Indian Chevrotain** — tiny, white flank spots/stripes, spindly hooves (`test-fixtures/golden/indian-chevrotain/`); not muntjac/cat/civet.
 3b. **Indian Hare** — long upright ears, lagomorph (`test-fixtures/golden/indian-hare/`); not chevrotain; check camouflaged leaf litter carefully.
 3c. **Indian Crested Porcupine** — quills on an animal only; never twigs/tree trunks.
+3d. **Gaur** — huge wild cattle only (hump, stockings, short tail). Never a small long-tailed civet/mongoose/cat. I__00040-style palm civet ≠ Gaur.
 4. **Deer** — never White-tailed Deer; use Spotted Deer, Sambar Deer, Indian Muntjac (not Chital). Muntjac: reddish unspotted coat + dark forehead ridges (`test-fixtures/golden/indian-muntjac/`); not chevrotain/hare. Second deer never Jackal.
 5. **Primates** — "South-Eastern Langur"; "Bonnet Macaque".
 6. **Wild cats** — Tiger; Common Leopard; Leopard Cat (`test-fixtures/golden/leopard-cat/`: small spotted cat + forehead stripes); plain mid-size cat not on list → Unidentified.
@@ -75,6 +76,7 @@ Append newest entries at the top.
 
 | Date | Issue | Rule change |
 |------|--------|-------------|
+| 2026-12-11 | I__00040 Common Palm Civet labeled Gaur | New Rule 3d: Gaur only for huge cattle; long-tailed small mammals never Gaur |
 | 2026-11-22 | Small Indian Civet vs Common Palm Civet field traits | Rule 2: ringed tail vs white mask + unringed black-tipped tail |
 | 2026-11-18 | Field-team review flags in main Excel + Supabase | Rule 14; Has Human / injury / expert / foreign-object columns |
 | 2026-11-18 | Cross-check gaps: porcupine twigs; second deer→Jackal; camouflaged hare | Rule 3c; Rule 0/12; Rule 3b careful scan |

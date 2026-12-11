@@ -124,6 +124,23 @@ Verified examples: `test-fixtures/golden/indian-hare/` (e.g. I__00037, I__00046,
 - Do **not** label **tree trunks, broken stumps, twigs, dry brush, or woody debris** as porcupine — wood and sticks are not animals.
 - If a dark shape near wood has **no** clear quills or porcupine body outline, use **No animal detected** or **Unidentified**, never invent porcupine.
 
+## 3d. GAUR — Large wild cattle only; never a small long-tailed mammal
+
+**Gaur** (Indian bison) is a **very large bovid**. Use species_common **"Gaur"** only when the animal is clearly a huge wild cattle:
+
+- Massive barrel body that **dwarfs** nearby saplings, shrubs, and undergrowth (adult shoulder much taller than a civet, mongoose, cat, or deer fawn).
+- Heavy **shoulder hump**, thick neck, short cattle tail (not a long bushy civet/mongoose tail).
+- Often **pale / white lower legs** (“stockings”); horns when the head is visible.
+- Hooves, not paws.
+
+**Hard rules — never Gaur:**
+
+- A **small or medium** animal with a **long thick tail**, low body, and carnivore/civet shape is **never** Gaur.
+- **Common Palm Civet** (e.g. verified I__00040): shaggy grey-brown coat, long **unringed** black-tipped tail nearly body length, dark lower legs, pointed muzzle — label **Common Palm Civet**, not Gaur.
+- **Small Indian Civet**, mongoose, Leopard Cat, Indian Wild Pig, and Indian Muntjac are **never** Gaur.
+- Night flash can make a dark civet look bulky — still judge **scale vs trees** and **tail length**. A long tail rules out Gaur.
+- If the animal is clearly not large cattle and the species is unclear, use **Unidentified** or the matching small-carnivore name — **never default to Gaur**.
+
 ## 4. DEER — Do not use White-tailed Deer
 
 White-tailed Deer is a North American species not found in India. Never use this classification. Use: **"Spotted Deer"** (not "Chital") for spotted deer; **"Sambar Deer"** for large dark deer with sweeping antlers; **"Indian Muntjac"** for small solitary deer without visible spots.

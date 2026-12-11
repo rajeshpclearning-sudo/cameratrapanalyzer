@@ -653,7 +653,7 @@ Use JSON schema / structured output (OpenAI `json_schema` or Gemini JSON mode).
 ### Prompt guidelines
 
 - Forest camera trap at **FFS Station C8, Wayanad**; **common English names** only.
-- Station species rules live in [`lib/llm/ffs-c8-rules.md`](lib/llm/ffs-c8-rules.md) and are injected into **every** vision call by `lib/llm/analyze.ts`.
+- Station species rules live in [`lib/llm/ffs-c8-rules.md`](lib/llm/ffs-c8-rules.md) and are injected into **every** vision call by `lib/llm/analyze.ts`. Gaur is restricted to huge wild cattle; small long-tailed mammals (e.g. Common Palm Civet) must not be labeled Gaur.
 - Agent skill for maintaining those rules: [`.cursor/skills/ffs-c8-photo-analysis/SKILL.md`](.cursor/skills/ffs-c8-photo-analysis/SKILL.md) (on accuracy feedback: update the rules file, log the correction, commit + push).
 - **Partial / edge-of-frame animals** (any species — elephant, tiger, deer, etc.): make an intelligent species guess and count — do not label as empty or “partial unconfirmed”.
 - **Multiple species in one frame:** list every clear species in Species Name joined with ` + ` (e.g. `Sambar Deer + Spotted Deer`); Number of Individuals is the **total** animal count.
