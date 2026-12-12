@@ -29,10 +29,10 @@ When TRULY empty (no wildlife AND no person AND no human legs/feet/hands/fingers
 
 Other rules:
 - Humans (this frame only): If you see a person, legs/feet, fingers/hand, bag, sandals, shoes, or backpack → has_human true, has_animal true, species_common "Human", count people (use 1 if only legs+bag or only fingers). NEVER output empty / "no human or animal visible" for those frames. Never invent humans from neighboring burst photos.
-- Weapons: If a human clearly holds/carries a gun, rifle, firearm, bow, spear, machete, or similar weapon → has_weapon true and species_common "Human (armed)". Otherwise has_weapon false.
+- Weapons: If a human clearly holds/carries a gun, rifle, firearm, bow, spear, machete, knife, sickle, billhook, or similar blade → has_weapon true and species_common "Human (armed)". A held blade is a weapon, not a scene foreign object. Otherwise has_weapon false.
 - Injury / foreign on animal: injury_or_foreign_on_animal true only for a clear wound, snare/wire/collar/trap mark, or foreign material ON the animal body; put a short note in injury_or_foreign_notes (else "").
 - Expert review: needs_expert_review true when blurry, partial, ambiguous species, or conflicting cues; put a short reason in expert_review_reason (else "").
-- Scene foreign objects: has_foreign_object_scene true for non-animal objects in the scene (snare on ground, bottle, trash, gear not clearly on a person); note in foreign_object_notes (else ""). Do not set this for normal vegetation or camera overlays.
+- Scene foreign objects: has_foreign_object_scene true for non-animal objects in the scene (snare on ground, bottle, trash, gear not clearly on a person); note in foreign_object_notes (else ""). A knife/sickle held by a person is Human (armed), not this flag. Do not set this for normal vegetation or camera overlays.
 - Do not invent rare/exotic species; for clear partial Indian wildlife of any species, do make an intelligent guess.
 - Never use "Partial animal visible at frame edge — species unconfirmed" as species_common.
 - Any clear animal that is only partly in frame (any species) gets a species name — never "No animal detected".
@@ -253,7 +253,7 @@ function looksLikeWeapon(text: string): boolean {
   const s = text.toLowerCase();
   return (
     /\b(gun|rifle|shotgun|pistol|firearm|handgun)\b/.test(s) ||
-    /\b(bow|crossbow|spear|machete|sword)\b/.test(s) ||
+    /\b(bow|crossbow|spear|machete|sword|knife|sickle|billhook)\b/.test(s) ||
     s.includes("weapon") ||
     s.includes("armed")
   );
@@ -345,8 +345,8 @@ async function requestAnalysisJson(
               "Indian Muntjac: small reddish deer with dark forehead ridges, usually unspotted — not chevrotain or Spotted Deer. " +
               "Leopard Cat: small spotted wild cat with forehead stripes — not Common Leopard or civet. " +
               "Gaur is huge wild cattle (shoulder hump, pale lower legs, short cattle tail). Never label a small long-tailed civet, mongoose, or cat as Gaur — Common Palm Civet has a long unringed black-tipped tail. " +
-              "If a person clearly carries or holds a weapon (gun, rifle, bow, spear, machete, etc.), " +
-              "set has_weapon true and species_common to Human (armed). " +
+              "If a person clearly carries or holds a weapon (gun, rifle, bow, spear, machete, knife, sickle, billhook, or similar blade), " +
+              "set has_weapon true and species_common to Human (armed). A held blade is a weapon, not a scene foreign object. " +
               "Flag injury_or_foreign_on_animal for wounds/snares/foreign material ON the animal. " +
               "Flag needs_expert_review when unsure. Flag has_foreign_object_scene for snares/trash/gear in the scene. " +
               "Honor any PENDING USER FEEDBACK in the system prompt for similar mistakes. " +

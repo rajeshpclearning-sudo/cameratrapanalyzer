@@ -17,7 +17,11 @@ export function isArmedHumanSpecies(species: string): boolean {
     s.includes("weapon") ||
     s.includes("gun") ||
     s.includes("rifle") ||
-    s.includes("firearm")
+    s.includes("firearm") ||
+    s.includes("knife") ||
+    s.includes("sickle") ||
+    s.includes("machete") ||
+    s.includes("billhook")
   );
 }
 

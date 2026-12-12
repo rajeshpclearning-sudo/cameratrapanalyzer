@@ -221,10 +221,12 @@ Treat as **Human** (`has_human` true **and** `has_animal` true) when **any** of 
 
 Weapons (dashboard alert):
 
-- If any human in this frame is clearly carrying or holding a **weapon** (gun, rifle, shotgun, pistol, firearm, bow, crossbow, spear, machete, axe used as a weapon, sword, or similar), set `has_weapon: true` and use `species_common` **"Human (armed)"**.
-- Note the weapon type briefly in `behavior` (e.g. "standing with rifle").
+- If any human in this frame is clearly carrying or holding a **weapon** (gun, rifle, shotgun, pistol, firearm, bow, crossbow, spear, machete, axe used as a weapon, sword, **knife**, **sickle / curved harvest blade**, billhook, or similar blade), set `has_weapon: true` and use `species_common` **"Human (armed)"**.
+- Note the weapon type briefly in `behavior` (e.g. "standing with sickle" or "holding knife").
+- A large curved blade or knife in the hand is a weapon even if the person’s head is cut off by the frame (example: T__00904).
 - If humans are present but **no** weapon is clearly visible, set `has_weapon: false` and use **Human** as usual.
-- Do **not** set `has_weapon` for ordinary tools that are clearly not weapons (phone, walking stick, bag straps, camera). When unsure whether an object is a weapon, set `has_weapon: false`.
+- Do **not** set `has_weapon` for ordinary tools that are clearly not weapons (phone, walking stick, bag straps, camera). A knife, sickle, machete, or similar blade is **not** an ordinary tool.
+- When unsure whether a small dark object is a blade, set `needs_expert_review` true. If the curved metal blade is clear, set `has_weapon: true`.
 
 Counting:
 
@@ -289,5 +291,7 @@ These JSON flags feed WildEye’s **main spreadsheet columns** (and Supabase). F
 
 **Foreign object in the scene** (`has_foreign_object_scene`):
 - Set **true** for non-animal objects that may need field follow-up: snare/trap on the ground, bottle, can, plastic, discarded gear, tools — **not** clearly held/worn by a person already labeled Human.
-- Note what you see in `foreign_object_notes`.
+- A knife, sickle, or other blade **in a person’s hand** is a **weapon**, not a scene foreign object. Set `has_weapon` true and species **Human (armed)**. `has_foreign_object_scene` may stay **false** for that held blade.
+- If a blade is lying on the ground with no person holding it, set `has_foreign_object_scene` true and note the blade.
+- Note what you see in `foreign_object_notes` when the scene flag is true.
 - Do **not** flag normal vegetation, rocks, logs, Cuddeback overlays, or ordinary leaf litter.

@@ -423,7 +423,7 @@ Do **not** use the **publishable** key (`sb_publishable_...`) — that one is fo
   - **Has Human** — person / body part / belongings in the frame
   - **Injury/Foreign on Animal** — wound, snare/wire, or foreign material **on** the animal (poaching signal)
   - **Needs Expert Review** — AI unsure (also auto-Yes when species is Unidentified)
-  - **Foreign Object in Scene** — snare/trash/gear in the scene (not normal vegetation)
+  - **Foreign Object in Scene** — snare/trash/gear left in the scene (not normal vegetation). A knife/sickle held by a person is **not** this flag; that is **Human (armed)**.
 - **Folder metadata** (from the trap folder name, e.g. `CN_7_FFS_2_23Feb2026_NR_2021_31`):
   - **SourceFile** — first five underscore parts (`CN_7_FFS_2_23Feb2026`)
   - **Senna Removed/Not Removed** — `NR` → `Not Removed`, `R` → `Removed` (full words in the sheet)
@@ -431,7 +431,7 @@ Do **not** use the **publishable** key (`sb_publishable_...`) — that one is fo
   - **Trap nights** — e.g. `31`
   - If the folder name is incomplete, fill whatever parts are present; leave the rest blank.
 - **No animal:** Species Name, Number of Individuals, and Behavior all contain descriptive text about what is seen.
-- **Humans:** Species Name `Human` (or `Human (armed)`); **Has Human** = Yes. If a weapon is clearly visible with the person, Species Name `Human (armed)` (dashboard shows these in red).
+- **Humans:** Species Name `Human` (or `Human (armed)`); **Has Human** = Yes. If a weapon (gun, machete, knife, sickle, or similar blade) is clearly visible with the person, Species Name `Human (armed)` (dashboard shows these in red).
 - **Supabase:** the same flag columns are stored on `camera_trap_sightings` (see migration `supabase/migrations/20261118_review_flag_columns.sql`).
 - See [Google Sheet output](#google-sheet-output) for full rules (same semantics as future Sheets export).
 
@@ -662,7 +662,7 @@ Use JSON schema / structured output (OpenAI `json_schema` or Gemini JSON mode). 
 - **Area constraints:** both **Grey Mongoose** and **Stripe-necked Mongoose** occur (do not default all to Stripe-necked). **Jackal** is absent. **Large Indian Civet** does not occur in Kerala — never use those labels.
 - **Golden references:** verified example photos live under [`test-fixtures/golden/`](test-fixtures/golden/) (e.g. Common Palm Civet). Traits from these examples are written into `ffs-c8-rules.md` so every analysis benefits even without attaching the images each time.
 - **Humans:** classify per frame only (burst dedupe does not copy Human or empty labels to neighbors). Count people in that photo; also treat clear **belongings** (bag, sandals) and **body parts** (fingers/hand at camera) as Human — not empty.
-- **Armed humans:** if a person clearly carries a weapon, species is **Human (armed)** and that row is highlighted **in red** on the analysis dashboard, in the photo preview, and in the downloaded `.xls` spreadsheet (plain CSV cannot store colors).
+- **Armed humans:** if a person clearly carries a weapon (gun, machete, knife, sickle, or similar blade), species is **Human (armed)** and that row is highlighted **in red** on the analysis dashboard, in the photo preview, and in the downloaded `.xls` spreadsheet (plain CSV cannot store colors). A blade in the person’s hand is a weapon, not **Foreign Object in Scene**.
 - **Species Rules** (sidebar, under Import Log): reads [`lib/llm/ffs-c8-rules.md`](lib/llm/ffs-c8-rules.md) and [`lib/llm/ffs-c8-corrections-log.md`](lib/llm/ffs-c8-corrections-log.md). When rules are tightened and **committed to GitHub**, the page updates on the next deploy.
 - **Preview feedback:** open a photo → **Mark error / add feedback**. Comments are stored (`POST /api/feedback`) and injected into the **next** vision analysis. Optional Supabase table `analysis_feedback` (see `supabase/schema.sql`) keeps feedback across serverless restarts.
 - Count **visible** individuals only (including animals inferred from a clear partial body).

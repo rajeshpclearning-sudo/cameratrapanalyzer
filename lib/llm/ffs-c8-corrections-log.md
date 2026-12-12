@@ -5,6 +5,7 @@ When accuracy feedback is consolidated into `ffs-c8-rules.md` and committed to G
 
 | Date | Issue | Rule change |
 |------|--------|-------------|
+| 2026-12-12 | T__00904 person holding curved blade; Foreign Object in Scene stayed No | Rule 10/14: knife/sickle in hand → Human (armed); held blade is a weapon, not Foreign Object in Scene |
 | 2026-12-11 | I__00040 Common Palm Civet mislabeled as Gaur | New Rule 3d: Gaur = huge wild cattle only; never a small long-tailed civet/mongoose/cat; I__00040 is Common Palm Civet |
 | 2026-11-22 | Stronger Small Indian Civet vs Common Palm Civet field guide | Rule 2 rewritten: ringed tail + dorsal bands/spot rows vs white face mask + unringed black-tipped tail; comparison table |
 | 2026-11-18 | Field-team flags: humans, injury/foreign, expert review, scene objects | Rule 14 + main Excel columns + Supabase flags (no separate ZIP Excels) |

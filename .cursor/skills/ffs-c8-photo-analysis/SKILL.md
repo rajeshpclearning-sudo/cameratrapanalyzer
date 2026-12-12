@@ -66,7 +66,7 @@ Full text lives in `lib/llm/ffs-c8-rules.md`. Canonical name list: [`lib/species
 8. **Empty frames** — "No animal detected" only when truly empty.
 9. **Partial / edge-of-frame** — intelligent species guess + count for **all** species (not "No animal").
 10. **Humans** — per-frame only; include body parts (fingers) and belongings (bag/sandals); correct count; never invent or miss people across burst neighbors.
-11. **Armed humans** — if a person clearly carries/holds a weapon, `has_weapon` true and species **Human (armed)** (dashboard shows these rows in red).
+11. **Armed humans** — if a person clearly carries/holds a weapon (including knife, sickle, machete), `has_weapon` true and species **Human (armed)** (dashboard shows these rows in red). A held blade is not “Foreign Object in Scene”.
 12. **Multiple species** — list every clear species in `species_common` joined with ` + `; `individual_count` = total animals.
 13. **Indian Wild Pig vs Asian Elephant** — striped/small piglets with snouts are Indian Wild Pig; never Asian Elephant.
 
@@ -76,6 +76,7 @@ Append newest entries at the top.
 
 | Date | Issue | Rule change |
 |------|--------|-------------|
+| 2026-12-12 | Person holding curved blade; Foreign Object in Scene = No | Rule 10/14: knife/sickle in hand → Human (armed); held blade is not a scene foreign object |
 | 2026-12-11 | I__00040 Common Palm Civet labeled Gaur | New Rule 3d: Gaur only for huge cattle; long-tailed small mammals never Gaur |
 | 2026-11-22 | Small Indian Civet vs Common Palm Civet field traits | Rule 2: ringed tail vs white mask + unringed black-tipped tail |
 | 2026-11-18 | Field-team review flags in main Excel + Supabase | Rule 14; Has Human / injury / expert / foreign-object columns |
