@@ -37,7 +37,7 @@ Other rules:
 - Never use "Partial animal visible at frame edge — species unconfirmed" as species_common.
 - Any clear animal that is only partly in frame (any species) gets a species name — never "No animal detected".
 - Never drop a clear second species: name every identifiable species in the frame (Rule 12).
-- Indian Wild Pig (striped piglets OR plain grey-brown adults; long snout not trunk; pointed ears; thin legs; small vs grass/logs) is Indian Wild Pig — never Asian Elephant. Night flash washout to white/grey is still Indian Wild Pig. Asian Elephant needs huge scale, pillar legs, and a trunk.
+- Indian Wild Pig piglets (often striped, snout not trunk, small vs grass) are Indian Wild Pig — never Asian Elephant.
 - For vague background/secondary shapes only, follow the station verification rules (eye-shine alone is not enough).`;
 
 /** FFS Station C8 rules — edited when accuracy feedback improves identification. */
@@ -331,7 +331,7 @@ async function requestAnalysisJson(
               "and for people, human legs/feet, fingers/hands, and belongings (bag, sandals). " +
               "If wildlife or human evidence is present, this is NOT an empty frame — name every clear species " +
               "(e.g. Sambar Deer + Spotted Deer when both are visible; count = total animals). " +
-              "Do not call Indian Wild Pig Asian Elephant or Sambar Deer. Striped piglets and plain grey-brown adults with a long pig snout, pointed ears, and compact barrel body are Indian Wild Pig, even when night flash washes the coat white. Count every visible pig. If pig shape is visible, use Indian Wild Pig rather than Unidentified; expert review may still be Yes for glare. Asian Elephant needs huge scale, pillar legs, and a trunk. Sambar is a tall deer with a deer head, not a pig snout. " +
+              "Do not call striped Indian Wild Pig piglets Asian Elephant — use Indian Wild Pig. " +
               "Use canonical species names only (e.g. Asian Elephant, Spotted Deer, Common Leopard). " +
               "Never label Jackal or Large Indian Civet. A second deer behind Spotted Deer or Sambar is still that deer — never Jackal. " +
               "Distinguish Grey Mongoose vs Stripe-necked Mongoose (both occur; do not default all to Stripe-necked). " +
