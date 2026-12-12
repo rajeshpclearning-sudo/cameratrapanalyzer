@@ -131,6 +131,14 @@
         "I__00090.jpg"
       ],
       "notes": "House-cat sized; pale tawny coat with clear dark spots/rosettes; forehead eye-to-crown stripes; thick spotted/ringed tail — not Common Leopard (too small), not civet, not Tiger."
+    },
+    {
+      "species": "No animal detected",
+      "folder": "empty-overexposed-leaf",
+      "photos": [
+        "I__00535.jpg"
+      ],
+      "notes": "Night camera flash overexposes nearby leaves into bright white blobs. These are plants, not Asian Elephant, Indian Wild Pig, or deer. Correct label: No animal detected, count 0."
     }
   ]
 }

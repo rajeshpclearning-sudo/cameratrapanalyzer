@@ -189,6 +189,21 @@ If **any** animal is a clear subject — including when only part of the body is
 
 If **no** animal body part is visible anywhere in the frame (including arboreal zones and background), classify as "No animal detected". Do not interpret shadows, vegetation, or branches as animals.
 
+### Overexposed leaves from camera-trap light
+
+Night IR / flash often hits nearby **leaves** and turns them into bright white or pale lumps. Those lumps are **plants**, not animals.
+
+Verified empty example: `test-fixtures/golden/empty-overexposed-leaf/I__00535.jpg` — foreground white blobs are overexposed leaves. Correct label: **"No animal detected"**, count `0`. Do **not** call this Asian Elephant, Indian Wild Pig, Sambar Deer, or Unidentified.
+
+Hard rules for flash-blown vegetation:
+- A bright white / pale blob with **leaf veins, leaf edges, a stem, or plant shape** is a leaf. Label **No animal detected** when no real animal is also present.
+- Do **not** invent an animal from flash glare, leaf clusters, or a washed-out plant close to the camera.
+- Do **not** use Asian Elephant just because a near-camera blob looks bulky and pale.
+- Do **not** use Indian Wild Pig or Sambar Deer for leaf clusters that only look animal-shaped after overexposure.
+- Overexposed leaves are **not** a Foreign Object in Scene.
+- If a **real animal** is also clearly visible (head, legs, fur, trunk, eyes, body outline), name that animal. Flash on leaves does not hide a clear animal elsewhere in the frame.
+- Use **Unidentified** only when a real animal body is present but cannot be named. A leaf is not an unidentified animal.
+
 A frame with any clearly visible animal tissue (even incomplete / cut by the edge) is **not** empty — apply Rule 9.
 
 ## 9. PARTIAL / EDGE-OF-FRAME ANIMALS — Make an intelligent species guess (all species)
@@ -202,6 +217,7 @@ If any animal tissue is clearly visible at the frame edge or mostly leaving/ente
 - Only use "Unidentified" when the visible fragment is too small or ambiguous to support any species guess (e.g. a tiny blur with no shape). Do **not** use the old phrase "Partial animal visible at frame edge — species unconfirmed" as `species_common`.
 - This rule is **species-agnostic**: never reserve partial-body handling for one taxon only. A cut-off elephant, tiger, sambar, wild boar, or any other clear animal must get a species label, not an empty-frame label.
 - **Do not default to Asian Elephant** just because a body is grey/brown or partially cut off — check snout vs trunk, size vs vegetation, and coat (see Rule 13).
+- Overexposed **leaves** near the camera are vegetation, not a partial animal. Apply Rule 8; do not invent Asian Elephant, Indian Wild Pig, or deer from flash-blown plants.
 - Illustrative cases (same rule for all animals):
   - Elephant walking out of frame — label **Asian Elephant** (count 1) when the visible bulk matches an elephant (trunk/pillar legs/huge scale).
   - Tiger entering with hindquarters cut off (e.g. I__00359) — label **Tiger** (count 1).

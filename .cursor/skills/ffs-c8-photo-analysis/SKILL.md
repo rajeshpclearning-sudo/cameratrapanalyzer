@@ -63,7 +63,7 @@ Full text lives in `lib/llm/ffs-c8-rules.md`. Canonical name list: [`lib/species
 5. **Primates** — "South-Eastern Langur"; "Bonnet Macaque".
 6. **Wild cats** — Tiger; Common Leopard; Leopard Cat (`test-fixtures/golden/leopard-cat/`: small spotted cat + forehead stripes); plain mid-size cat not on list → Unidentified.
 7. **Background animals** — need ≥2 anatomical features for vague secondary shapes only; any clear main-subject animal (partial or full) must be reported.
-8. **Empty frames** — "No animal detected" only when truly empty.
+8. **Empty frames** — "No animal detected" only when truly empty. Overexposed leaves from camera flash are plants, not animals (`test-fixtures/golden/empty-overexposed-leaf/I__00535.jpg` → No animal detected). Do not invent Asian Elephant / pig / deer from flash-blown foliage.
 9. **Partial / edge-of-frame** — intelligent species guess + count for **all** species (not "No animal").
 10. **Humans** — per-frame only; include body parts (fingers) and belongings (bag/sandals); correct count; never invent or miss people across burst neighbors.
 11. **Armed humans** — if a person clearly carries/holds a weapon (including knife, sickle, machete), `has_weapon` true and species **Human (armed)** (dashboard shows these rows in red). A held blade is not “Foreign Object in Scene”.
@@ -76,6 +76,7 @@ Append newest entries at the top.
 
 | Date | Issue | Rule change |
 |------|--------|-------------|
+| 2026-12-12 | I__00535 overexposed leaves labeled Asian Elephant | Rule 8: flash-blown leaves → No animal detected; never invent elephant/pig/deer from leaf glare |
 | 2026-12-12 | Person holding curved blade; Foreign Object in Scene = No | Rule 10/14: knife/sickle in hand → Human (armed); held blade is not a scene foreign object |
 | 2026-12-11 | I__00040 Common Palm Civet labeled Gaur | New Rule 3d: Gaur only for huge cattle; long-tailed small mammals never Gaur |
 | 2026-11-22 | Small Indian Civet vs Common Palm Civet field traits | Rule 2: ringed tail vs white mask + unringed black-tipped tail |

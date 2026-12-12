@@ -38,7 +38,8 @@ Other rules:
 - Any clear animal that is only partly in frame (any species) gets a species name — never "No animal detected".
 - Never drop a clear second species: name every identifiable species in the frame (Rule 12).
 - Indian Wild Pig piglets (often striped, snout not trunk, small vs grass) are Indian Wild Pig — never Asian Elephant.
-- For vague background/secondary shapes only, follow the station verification rules (eye-shine alone is not enough).`;
+- For vague background/secondary shapes only, follow the station verification rules (eye-shine alone is not enough).
+- Overexposed leaves from camera-trap flash are vegetation, not animals. If the bright blobs are leaves and no real animal is visible, species_common is "No animal detected" with count 0 — never Asian Elephant, Indian Wild Pig, Sambar Deer, or Unidentified.`;
 
 /** FFS Station C8 rules — edited when accuracy feedback improves identification. */
 export function loadStationClassificationRules(): string {
@@ -332,6 +333,7 @@ async function requestAnalysisJson(
               "If wildlife or human evidence is present, this is NOT an empty frame — name every clear species " +
               "(e.g. Sambar Deer + Spotted Deer when both are visible; count = total animals). " +
               "Do not call striped Indian Wild Pig piglets Asian Elephant — use Indian Wild Pig. " +
+              "Overexposed leaves from camera-trap flash are plants, not animals. If bright foreground blobs are leaves and no real animal is visible, output No animal detected with count 0 — never Asian Elephant, Indian Wild Pig, Sambar Deer, or Unidentified. " +
               "Use canonical species names only (e.g. Asian Elephant, Spotted Deer, Common Leopard). " +
               "Never label Jackal or Large Indian Civet. A second deer behind Spotted Deer or Sambar is still that deer — never Jackal. " +
               "Distinguish Grey Mongoose vs Stripe-necked Mongoose (both occur; do not default all to Stripe-necked). " +
