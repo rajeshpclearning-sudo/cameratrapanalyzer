@@ -257,23 +257,37 @@ When **two or more different species** are clearly visible in the same photo:
 
 Canonical miss to avoid: I__00796 — Sambar browsing left and Spotted Deer (Chital) grazing right must be **"Sambar Deer + Spotted Deer"** with count `2`, not Sambar alone.
 
-## 13. INDIAN WILD PIG vs ASIAN ELEPHANT — Do not confuse piglets with elephants
+## 13. INDIAN WILD PIG vs ASIAN ELEPHANT — Do not confuse pigs with elephants
 
 **Indian Wild Pig** (Wild Boar / Wild Pig, Sus scrofa): use species_common **"Indian Wild Pig"** (never "Wild Boar" in the output).
 
-- Long **snout** (not a trunk), pointed upright ears, thin legs, coarse hair.
-- Juveniles / piglets often have clear **horizontal light stripes** on a brown coat — this pattern is diagnostic of wild pig young, **never** of elephants.
-- Body size is small-to-medium relative to grass, saplings, and undergrowth; a sounder may include several small animals plus an adult.
+Verified example: `test-fixtures/golden/indian-wild-pig/I__00535.jpg` — two night-flash wild pigs, bodies washed out white, foraging. Label **"Indian Wild Pig"**, count **2**.
 
-**Asian Elephant**: use **"Asian Elephant"** (never bare "Elephant") only when the animal is clearly a large elephant — pillar-like legs, massive body dwarfing nearby vegetation, and ideally a **trunk** and/or large ears. Adult/juvenile elephants do **not** have horizontal body stripes like piglets.
+- Long **snout** that points forward/down (not a hanging trunk), pointed upright ears, thin legs, coarse hair / bristly back ridge.
+- Adults and subadults are plain grey-brown or black — **stripes are not required**.
+- Juveniles / piglets often have clear **horizontal light stripes** on a brown coat — this pattern is diagnostic of wild pig young.
+- Body size is small-to-medium relative to grass, saplings, leaf litter, and fallen logs. Two pigs standing in grass are still pigs.
+- Night camera flash often **blows the coat to white/pale grey**. Washed-out colour is a camera effect, not elephant skin.
+- A sounder may include several animals; count every visible pig. In I__00535 there are **two** pigs.
+
+**Not Sambar Deer:** Sambar is a tall deer with long deer legs, a deer head/muzzle, and often large rounded ears. Indian Wild Pig has a long **pig snout**, a compact barrel body, and a bristly back. Overexposed white bodies with pig snouts are pigs, not Sambar.
+
+**Asian Elephant**: use **"Asian Elephant"** (never bare "Elephant") only when the animal is clearly a large elephant — **pillar-like legs**, massive body that **dwarfs** nearby saplings and fallen logs, and a **trunk** and/or large flapping ears. A pale blob near the camera is not enough.
 
 **Hard rules:**
 
-- Striped small ungulate-like mammals in grass = **Indian Wild Pig**, not Asian Elephant.
-- Multiple small similar animals at ground level with pig-like heads = Indian Wild Pig (count all visible individuals).
-- Never label wild pig piglets as Asian Elephant because they are grey-brown, dusty, or partially obscured.
+- Striped small ungulate-like mammals in grass = **Indian Wild Pig**.
+- Multiple similar animals at ground level with pig-like snouts and pointed ears = **Indian Wild Pig** (count all visible individuals).
+- Overexposed / grey-white night animals with pig snouts and slim legs = **Indian Wild Pig**, even if no stripes are visible.
+- Never label Indian Wild Pig as Asian Elephant because the flash washed the coat pale, the bodies look bulky, or the animals are close to the camera.
+- Never label those same pig-snout animals as **Sambar Deer** or Indian Muntjac.
+- Use Asian Elephant only with elephant scale + trunk/pillar legs/large ears.
+- Count each distinct pig body, even when flash glare makes one animal very bright.
+- If pig snouts, pointed ears, or compact pig bodies are visible, label **Indian Wild Pig**. Do **not** stop at **Unidentified** only because flash washed the coat. Set `needs_expert_review` true for heavy glare, but still use the pig name.
 
-Canonical miss to avoid: I__00046 — several small striped Indian Wild Pigs (and adult) must be **"Indian Wild Pig"** with the correct headcount, **not** Asian Elephant.
+Canonical misses to avoid:
+- I__00046 — several small striped Indian Wild Pigs (and adult) must be **"Indian Wild Pig"** with the correct headcount, **not** Asian Elephant.
+- I__00535 — two overexposed night wild pigs foraging in the foreground must be **"Indian Wild Pig"** with count **2**, **not** Asian Elephant.
 
 ## 14. REVIEW FLAGS — Injury, expert review, foreign objects
 

@@ -68,7 +68,7 @@ Full text lives in `lib/llm/ffs-c8-rules.md`. Canonical name list: [`lib/species
 10. **Humans** — per-frame only; include body parts (fingers) and belongings (bag/sandals); correct count; never invent or miss people across burst neighbors.
 11. **Armed humans** — if a person clearly carries/holds a weapon (including knife, sickle, machete), `has_weapon` true and species **Human (armed)** (dashboard shows these rows in red). A held blade is not “Foreign Object in Scene”.
 12. **Multiple species** — list every clear species in `species_common` joined with ` + `; `individual_count` = total animals.
-13. **Indian Wild Pig vs Asian Elephant** — striped/small piglets with snouts are Indian Wild Pig; never Asian Elephant.
+13. **Indian Wild Pig vs Asian Elephant** — striped piglets **and** plain grey-brown adults with snouts/pointed ears/thin legs are Indian Wild Pig, including night-flash washout (`test-fixtures/golden/indian-wild-pig/I__00535.jpg`). Asian Elephant needs huge scale, pillar legs, and a trunk.
 
 ## Corrections log
 
@@ -76,6 +76,7 @@ Append newest entries at the top.
 
 | Date | Issue | Rule change |
 |------|--------|-------------|
+| 2026-12-12 | I__00535 two night wild pigs labeled Asian Elephant | Rule 13: adults + flash washout still Indian Wild Pig; I__00535 count 2 |
 | 2026-12-12 | Person holding curved blade; Foreign Object in Scene = No | Rule 10/14: knife/sickle in hand → Human (armed); held blade is not a scene foreign object |
 | 2026-12-11 | I__00040 Common Palm Civet labeled Gaur | New Rule 3d: Gaur only for huge cattle; long-tailed small mammals never Gaur |
 | 2026-11-22 | Small Indian Civet vs Common Palm Civet field traits | Rule 2: ringed tail vs white mask + unringed black-tipped tail |
